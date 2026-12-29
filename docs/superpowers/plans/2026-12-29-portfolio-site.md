@@ -1,12 +1,14 @@
 # Portfolio Site Implementation Plan
 
+> **Replaced on 2026-12-29.** Jacques chose a simple one-page site with a 3D scene instead of separate project pages. See `PROJECT.md`. The palette, audience and content rules below still hold.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A static portfolio site that gets Jacques du Toit invited to interviews: a home page, a Tuiswys case study, and two work case studies that stay hidden until cleared.
 
 **Architecture:** Next.js App Router with static export. All project content and contact details live in `lib/data.ts`; pages only render it. A `published` flag on each project controls both its home page entry and whether its page is generated.
 
-**Tech Stack:** Next.js 16, React 19, TypeScript, Vitest with Testing Library, ESLint. No animation, icon or CSS library.
+**Tech Stack:** Next.js 16, React 19, TypeScript, Vitest with Testing Library, ESLint. GSAP with `@gsap/react` for motion. No icon or CSS library.
 
 **Spec:** `docs/superpowers/specs/2026-12-29-portfolio-design.md`
 
@@ -16,12 +18,15 @@
 - Palette, as CSS custom properties in `app/globals.css` only: `--black: #000000`, `--prussian-blue: #14213d`, `--orange: #fca311`, `--alabaster-grey: #e5e5e5`, `--white: #ffffff`.
 - Orange marks actions only: filled buttons with black text, and link underlines. Never orange text.
 - One typeface: Schibsted Grotesk through `next/font/google`, set once on `body`.
+- Always apply the `vectorlab-ux-skills:verbs` skill to labels and the `gsap-core` skill to motion (Jacques's rule).
+- Motion is GSAP only, uses transforms and `autoAlpha`, and runs inside `gsap.matchMedia()` so `prefers-reduced-motion` gets none. Content is readable before and without JavaScript.
+- No commits until Jacques says so; skip every commit step.
 - Sentence case. Buttons and action links start with a verb. Technologies are plain text, not tags.
 - Background starts at Webwiser, March 2026.
 - No client, vendor or volume details about work projects.
 - Works at 375px and 1280px, by keyboard, WCAG 2.1 AA; touch targets at least 44px.
 - Case study facts come from Jacques. Never invent one: ask, then write.
-- Guided build: before each task's code, ask Jacques its question, and explain the result afterwards.
+- Explain each part as it is built. Jacques asked to skip the "Ask first" questions; take facts from the Tuiswys repositories instead, and have Jacques check them.
 
 ## Review Focus
 
@@ -58,7 +63,7 @@
 
 **Ask first:** what does `output: "export"` give us, and what does it rule out?
 
-- [ ] **Step 1:** `git init -b main`. Copy the scripts and tool versions from the Tuiswys `package.json`, dropping `@auth0/auth0-spa-js`, `@phosphor-icons/react` and `lenis`; name it `portfolio`. Copy the config files unchanged, dropping comments about Tuiswys. Run `npm install`.
+- [ ] **Step 1:** `git init -b main`. Copy the scripts and tool versions from the Tuiswys `package.json`, dropping `@auth0/auth0-spa-js`, `@phosphor-icons/react` and `lenis`, and adding `gsap` and `@gsap/react`; name it `portfolio`. Copy the config files unchanged, dropping comments about Tuiswys. Run `npm install`.
 - [ ] **Step 2: Write the failing test** in `app/page.test.tsx`:
 
 ```tsx
@@ -127,7 +132,7 @@ export interface Contact { email: string; github: string; linkedin: string; cv: 
 
 **Interfaces:**
 - Consumes: `findProject`, `publishedProjects`, `DiagramLayer`, `Project`.
-- Produces: `SystemDiagram({ layers, label }: { layers: DiagramLayer[]; label: string })`, plain HTML: a `figure` named by `label`, one list per layer, the `leadsTo` words between layers. Kinds: `own` is filled prussian blue, `store` is filled alabaster grey, `outside` is outlined only, with a text key.
+- Produces: `SystemDiagram({ layers, label }: { layers: DiagramLayer[]; label: string })`, plain HTML: a `figure` named by `label`, one list per layer, the `leadsTo` words between layers. Kinds: `own` is filled prussian blue, `store` is filled alabaster grey, `outside` is outlined only, with a text key. Layers and arrows appear in order, once, when the diagram scrolls into view.
 - Produces: `CaseStudyView({ project, next }: { project: Project; next?: Project })`, exported from `components/CaseStudyView.tsx` so it can be tested without routing.
 
 **Ask first:** a hiring manager reads one section of this page. Which one, and what must it prove?
@@ -170,4 +175,4 @@ Each of these needs something from Jacques first:
 - **Going live:** domain and hosting. Adds `deploy/`, the deploy job and share previews, which need the final address.
 - **Work case studies:** Webwiser's permission, then the facts, then `published: true`.
 - **CV:** the PDF, then `CONTACT.cv`.
-- **Animated diagrams:** once the site is live.
+- **3D diagrams:** once the site is live.

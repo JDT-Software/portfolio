@@ -1,5 +1,7 @@
 # Portfolio site design
 
+> **Replaced on 2026-12-29.** Jacques chose a simple one-page site with a 3D scene instead of separate project pages. See `PROJECT.md`. The palette, audience and content rules below still hold.
+
 Status: approved by Jacques, 2026-12-29
 
 ## Intent
@@ -14,7 +16,7 @@ A portfolio for Jacques du Toit, a C# and .NET backend developer. The reader is 
 
 ## Non-goals (first version)
 
-- 3D or scroll-driven animation. It is added after the site is live.
+- 3D diagrams. They are added after the site is live. Light GSAP motion is in: diagram layers appear in order, and nothing moves under reduced motion.
 - Blog, contact form, CMS, analytics, dark mode switch.
 
 ## Anti-goals
