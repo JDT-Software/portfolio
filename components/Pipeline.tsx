@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { SCENARIOS, STATIONS, parcels, restingPlace, type Scenario, type ScenarioId } from "@/lib/pipeline";
+import { COMPONENTS, SCENARIOS, events, restingPlace, type Scenario, type ScenarioId } from "@/lib/pipeline";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const HOLD = 1.5; // seconds to read a step before the parcels move on
+const HOLD = 1.5; // seconds to read a step before the events move on
 
 /** One pass through a scenario. onStep hears which step has been reached. */
-function journey({ parcels: count, steps }: Scenario, onStep: (step: number) => void) {
-  const moving = parcels.slice(0, count);
+function play({ events: count, steps }: Scenario, onStep: (step: number) => void) {
+  const moving = events.slice(0, count);
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  gsap.set(parcels, { size: 0, failed: 0 });
+  gsap.set(events, { size: 0, failed: 0 });
 
   if (still) {
-    // No travel: the parcels are simply at the end of the route.
+    // No travel: the events are simply at the end of the route.
     const last = steps[steps.length - 1];
     const left = Math.min(count, ...steps.slice(1).map((s) => s.keep ?? count));
     moving.slice(0, left).forEach((p, i) => gsap.set(p, { ...restingPlace(last.at, i, left), size: 1 }));
@@ -29,7 +29,7 @@ function journey({ parcels: count, steps }: Scenario, onStep: (step: number) => 
   let here = count;
   steps.forEach((step, s) => {
     const arriving = s === 0 || step.at !== steps[s - 1].at;
-    const shown = here === 0 ? count : here; // a lost parcel comes back when it is found
+    const shown = here === 0 ? count : here; // a missed event comes back once reconciliation finds it
     timeline.addLabel(`step${s}`).call(onStep, [s], `step${s}`);
     moving.slice(0, shown).forEach((p, i) => {
       const rest = restingPlace(step.at, i, shown);
@@ -54,21 +54,16 @@ function journey({ parcels: count, steps }: Scenario, onStep: (step: number) => 
   return timeline;
 }
 
-/** Station names inside a sentence switch along with the labels. */
-const inTerms = (text: string) =>
-  Object.values(STATIONS).reduce((all, { plain, term }) => all.replace(plain, term.toLowerCase()), text);
-
-/** The words and controls for the sorting line. It reads in full without the 3D scene. */
+/** The words and controls for the event pipeline. It reads in full without the 3D scene. */
 export function Pipeline() {
   const root = useRef<HTMLDivElement>(null);
   const run = useRef<gsap.core.Timeline | null>(null);
-  const [scenario, setScenario] = useState<ScenarioId>("order");
+  const [scenario, setScenario] = useState<ScenarioId>("webhook");
   const [step, setStep] = useState(-1);
   const [active, setActive] = useState(false);
-  const [terms, setTerms] = useState(false);
 
   useGSAP(() => {
-    // The first order sends itself when the section arrives, and everything
+    // The first scenario plays by itself when the section arrives, and everything
     // waits while the section is out of sight.
     ScrollTrigger.create({
       trigger: root.current?.closest("section") ?? root.current,
@@ -78,23 +73,17 @@ export function Pipeline() {
         setActive(isActive);
         if (!isActive) run.current?.pause();
         else if (run.current) run.current.play();
-        else run.current = journey(SCENARIOS.order, setStep);
+        else run.current = play(SCENARIOS.webhook, setStep);
       },
     });
     return () => { run.current?.kill(); run.current = null; };
   }, { scope: root });
 
-  function send(id: ScenarioId) {
+  function choose(id: ScenarioId) {
     run.current?.kill();
     setScenario(id);
-    run.current = journey(SCENARIOS[id], setStep);
+    run.current = play(SCENARIOS[id], setStep);
   }
-
-  // The labels in the 3D scene follow the same switch, through CSS.
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-terms", terms);
-    return () => document.documentElement.removeAttribute("data-terms");
-  }, [terms]);
 
   const steps: Scenario["steps"] = SCENARIOS[scenario].steps;
   return (
@@ -102,24 +91,21 @@ export function Pipeline() {
       {/* On phones the steps are below the fold, so the current one also shows above the scene. */}
       {active && step >= 0 && steps[step] && (
         <p className="pipeline__now" aria-hidden="true">
-          <strong>{terms ? STATIONS[steps[step].at].term : STATIONS[steps[step].at].plain}:</strong>{" "}
-          {terms ? inTerms(steps[step].text) : steps[step].text}
+          <strong>{COMPONENTS[steps[step].at].name}:</strong> {steps[step].text}
         </p>
       )}
-      <div className="pipeline__controls" role="group" aria-label="Choose what happens">
+      <div className="pipeline__controls" role="group" aria-label="Choose a scenario">
         {(Object.keys(SCENARIOS) as ScenarioId[]).map((id) => (
-          <button key={id} type="button" className="chip" aria-pressed={id === scenario} onClick={() => send(id)}>{SCENARIOS[id].label}</button>
+          <button key={id} type="button" className="chip" aria-pressed={id === scenario} onClick={() => choose(id)}>{SCENARIOS[id].label}</button>
         ))}
       </div>
       <ol className="pipeline__steps" aria-label="Steps">
         {steps.map(({ at, text, failed }, i) => (
           <li key={`${scenario}${i}`} data-failed={failed || undefined} aria-current={i === step ? "step" : undefined}>
-            <strong>{terms ? STATIONS[at].term : STATIONS[at].plain}:</strong>{" "}
-            {terms ? inTerms(text) : text}
+            <strong>{COMPONENTS[at].name}:</strong> {text}
           </li>
         ))}
       </ol>
-      <button type="button" className="link-button" aria-pressed={terms} onClick={() => setTerms(!terms)}>Show real terms</button>
     </div>
   );
 }

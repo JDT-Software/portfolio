@@ -1,7 +1,8 @@
 import { ContactLinks } from "@/components/ContactLinks";
 import { Pipeline } from "@/components/Pipeline";
+import { ProjectWork } from "@/components/ProjectWork";
 import { Scene } from "@/components/Scene";
-import { CONTACT, JOB, TUISWYS } from "@/lib/data";
+import { BACKGROUND, CONTACT, INTRO, MAIN_PROJECT, OTHER_PROJECTS, PIPELINE, TUISWYS, UNDER_THE_HOOD, WORK } from "@/lib/data";
 
 /** Each data-shape section is one stop on the scroll, and one shape in lib/formations.ts. */
 export default function HomePage() {
@@ -11,13 +12,38 @@ export default function HomePage() {
       <main id="content" tabIndex={-1}>
         <section className="stop" data-shape="csharp">
           <div className="panel">
-            <h1>C# and .NET backend developer in Cape Town</h1>
-            <p className="lead">I build APIs, integrations and the systems behind online shops.</p>
+            <h1>{INTRO.title}</h1>
+            <p className="lead">{INTRO.lead}</p>
             <ContactLinks show={["cv", "github"]} />
           </div>
         </section>
 
-        <section className="stop stop--right" data-shape="screen" id="work">
+        <section className="stop" data-shape="landscape">
+          <div className="work" id="work" data-dims>
+            <div className="panel panel--intro">
+              <h2>{WORK.title}</h2>
+              <p className="lead"><strong>{WORK.role}</strong></p>
+              <p className="small">{WORK.period}</p>
+            </div>
+            <div className="panel panel--main"><ProjectWork project={MAIN_PROJECT} /></div>
+          </div>
+        </section>
+
+        <section className="stop" data-shape="pipeline">
+          <div className="panel">
+            <h3 className="big">{PIPELINE.title}</h3>
+            <p className="lead">{PIPELINE.lead}</p>
+            <Pipeline />
+          </div>
+        </section>
+
+        <section className="stop" data-shape="landscape">
+          <div className="work" data-dims>
+            {OTHER_PROJECTS.map((project) => <div className="panel" key={project.title}><ProjectWork project={project} /></div>)}
+          </div>
+        </section>
+
+        <section className="stop stop--right" data-shape="book">
           <div className="panel">
             <h2>{TUISWYS.title}</h2>
             <p className="lead">{TUISWYS.summary}</p>
@@ -28,31 +54,16 @@ export default function HomePage() {
 
         <section className="stop" data-shape="system">
           <div className="panel">
-            <h2>Every order counts once</h2>
-            <p className="lead">
-              The Tuiswys API confirms each payment with the provider, ignores repeat messages, and saves the order, the
-              downloads and the email together.
-            </p>
+            <h2>{UNDER_THE_HOOD.title}</h2>
+            <p className="lead">{UNDER_THE_HOOD.text}</p>
           </div>
         </section>
 
         <section className="stop stop--right" data-shape="landscape">
-          <div className="panel">
-            <h2>Background</h2>
-            <p className="lead"><strong>{JOB.title}</strong></p>
-            <p className="small">{JOB.period}</p>
-            <p className="after">{JOB.detail}</p>
-          </div>
-        </section>
-
-        <section className="stop" data-shape="sorting">
-          <div className="panel">
-            <h2>Follow the parcel</h2>
-            <p className="lead">
-              A simplified model of an integration I work on, with made-up data. Each parcel is a message from one system
-              to another.
-            </p>
-            <Pipeline />
+          <div className="panel" data-dims>
+            <h2>{BACKGROUND.title}</h2>
+            <p className="lead"><strong>{BACKGROUND.label}</strong></p>
+            <p className="after">{BACKGROUND.text}</p>
           </div>
         </section>
 

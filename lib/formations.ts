@@ -1,4 +1,4 @@
-import { STATIONS, type StationId } from "./pipeline";
+import { COMPONENTS, type ComponentId } from "./pipeline";
 
 /**
  * The shapes the blocks build, as plain data. Each shape is a list of grid
@@ -65,13 +65,33 @@ const csharp = [
   }),
 ];
 
-/** Inside of the frame is 32 × 20 cells, the shape of the screenshot that sits in it. */
-const screen = [
-  ...box(34, 22, 1, [0, -8, -1], BLUE),
-  ...box(34, 22, 1, [0, -8, 0], (x, y) => (x === 0 || x === 33 || y === 0 || y === 21 ? WHITE : null)),
-  ...box(6, 4, 2, [0, -12, -1], GREY),
-  ...box(16, 1, 7, [0, -13, 0], WHITE),
+/** A 3 × 5 pixel alphabet, just big enough for the book's cover. */
+const ABC = ["010 110 011", "101 101 100", "111 110 100", "101 101 100", "101 110 011"].map((row) => row.replaceAll(" ", "0"));
+
+/**
+ * An open workbook, facing the reader: orange boards with a page on each side.
+ * The two pages together are 32 × 20 cells, the shape of the screenshot. The
+ * left board is the front cover, so its picture is mirrored: it is seen from behind.
+ */
+const book = [
+  ...box(35, 22, 1, [0, -11, -1], (x, y) => {
+    const col = 16 - x; // cells from the spine, along the front cover
+    if (col < 0) return ORANGE;
+    const letter = ABC[14 - y]?.[col - 3];
+    if (letter === "1") return BLUE;
+    return col >= 1 && col <= 15 && y >= 8 && y <= 16 ? WHITE : ORANGE;
+  }),
+  ...box(33, 20, 1, [0, -10, 0], (x) => (x === 16 ? GREY : WHITE)),
 ];
+
+/** The spine that the cover and pages turn on, in cells in front of the back board. */
+export const HINGE = 1;
+
+/** Turns a point on the front cover around the spine: 0 is open flat, π is closed. */
+export function foldCover(x: number, z: number, angle: number): [x: number, z: number] {
+  const depth = z - HINGE;
+  return [x * Math.cos(angle) + depth * Math.sin(angle), HINGE - x * Math.sin(angle) + depth * Math.cos(angle)];
+}
 
 /** Where each building stands. Labels and moving orders use these too. */
 export const SYSTEM = {
@@ -90,23 +110,23 @@ const system = [
   ...box(7, 4, 5, [...SYSTEM.email], WHITE),
 ];
 
-/** A tunnel that parcels pass over, striped so each kind of work looks different. */
-const tunnel = (at: [number, number, number], stripe: (x: number, z: number) => boolean) =>
+/** A gate that events pass over, striped so each kind of work looks different. */
+const gate = (at: [number, number, number], stripe: (x: number, z: number) => boolean) =>
   box(5, 5, 5, at, (x, y, z) => (y === 4 ? (stripe(x, z) ? BLUE : WHITE) : x === 0 || x === 4 ? GREY : null));
-const ground = (id: StationId): [number, number, number] => [STATIONS[id].place[0], 0, STATIONS[id].place[1]];
+const ground = (id: ComponentId): [number, number, number] => [COMPONENTS[id].place[0], 0, COMPONENTS[id].place[1]];
 
-const sorting = [
-  ...(Object.keys(STATIONS) as StationId[]).flatMap((id) => {
+const pipeline = [
+  ...(Object.keys(COMPONENTS) as ComponentId[]).flatMap((id) => {
     const [x, , z] = ground(id);
     return box(7, 1, 7, [x, -1, z], (a, _, b) => (a === 0 || a === 6 || b === 0 || b === 6 ? GREY : BLUE));
   }),
   ...box(5, 4, 5, ground("source"), (x, y) => (y === 3 && x % 2 === 0 ? ORANGE : WHITE)),
   ...box(5, 3, 5, ground("queue"), (_, y, z) => (y === 0 || z === 0 ? WHITE : null)),
-  ...tunnel(ground("receipt"), (x, z) => x === 2 && z === 2),
-  ...tunnel(ground("capture"), (x, z) => x > 0 && x < 4 && z > 0 && z < 4),
-  ...tunnel(ground("transform"), (x) => x % 2 === 1),
-  ...tunnel(ground("dispatch"), (_, z) => z % 2 === 1),
-  ...box(5, 6, 5, ground("vault"), (x, y, z) => (Math.hypot(x - 2, z - 2) > 2.5 ? null : y % 3 === 1 ? BLUE : GREY)),
+  ...gate(ground("receipt"), (x, z) => x === 2 && z === 2),
+  ...gate(ground("capture"), (x, z) => x > 0 && x < 4 && z > 0 && z < 4),
+  ...gate(ground("transform"), (x) => x % 2 === 1),
+  ...gate(ground("dispatch"), (_, z) => z % 2 === 1),
+  ...box(5, 6, 5, ground("database"), (x, y, z) => (Math.hypot(x - 2, z - 2) > 2.5 ? null : y % 3 === 1 ? BLUE : GREY)),
   ...box(5, 4, 3, ground("planning"), (x, y, z) => (z < 2 ? WHITE : x > 0 && x < 4 && y > 0 && y < 3 ? BLUE : WHITE)),
   // Belts between neighbours.
   ...[[-10, -7], [0, -7], [10, -7], [0, 7]].flatMap(([x, z]) => box(3, 1, 3, [x, -1, z], WHITE)),
@@ -124,12 +144,16 @@ const envelope = [
   ...box(32, 20, 1, [0, -10, 1], (x, y) => (Math.abs(y - (6 + Math.abs(x - 15.5) * 0.85)) < 1 ? ORANGE : null)),
 ];
 
+const land = formation("landscape", landscape); // used more than once
+
 /** One per section of the page, in order. */
 export const FORMATIONS: Formation[] = [
   formation("csharp", csharp),
-  formation("screen", screen),
+  land,
+  formation("pipeline", pipeline),
+  land,
+  formation("book", book),
   formation("system", system),
-  formation("landscape", landscape),
-  formation("sorting", sorting),
+  land,
   formation("envelope", envelope),
 ];

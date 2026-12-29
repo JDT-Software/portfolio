@@ -3,9 +3,10 @@
   --black: #000000;
   --prussian-blue: #14213d;
   --orange: #fca311; /* buttons, link underlines and the 3D scene; never text */
-  --failure: #e5383b; /* failed parcels only, never text */
+  --failure: #e5383b; /* failed events only, never text */
   --alabaster-grey: #e5e5e5;
   --white: #ffffff;
+  --hairline: rgb(255 255 255 / 0.24); /* dividers between list items */
   --gutter: clamp(20px, 5vw, 72px);
 }
 
@@ -23,10 +24,12 @@ body {
 main { flex: 1; }
 main:focus { outline: none; }
 
-h1, h2, p { margin: 0; }
-h1, h2 { line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
-h1 { font-size: clamp(38px, 5.4vw, 80px); }
-h2 { font-size: clamp(36px, 4.6vw, 66px); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(36px, 4.6vw, 66px); }
+h2, h3.big { font-size: clamp(36px, 4.6vw, 66px); }
+h3 { font-size: 28px; }
+strong, h1, h2, h3 { font-weight: 600; }
 p { max-width: 62ch; }
 
 a {
@@ -41,42 +44,36 @@ a {
 a:hover { text-decoration-thickness: 4px; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
 
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 28px 0 0; padding: 0; list-style: none; }
-.btn { padding: 10px 22px; border-radius: 4px; background: var(--orange); color: var(--black); font-weight: 700; text-decoration: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin: 32px 0 0; padding: 0; list-style: none; }
+.btn { padding: 8px 24px; border-radius: 4px; background: var(--orange); color: var(--black); font-weight: 600; text-decoration: none; }
 .btn:hover { text-decoration: underline 2px var(--black); }
 .skip { position: absolute; left: var(--gutter); top: -100px; z-index: 3; padding: 0 16px; background: var(--white); color: var(--black); }
 .skip:focus { top: 12px; }
-.lead { margin-top: 20px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.5; overflow-wrap: anywhere; }
-.small { margin-top: 14px; font-size: 16px; color: var(--alabaster-grey); }
-.after { margin-top: 14px; }
+.lead { margin-top: 24px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.5; overflow-wrap: anywhere; }
+.small { margin-top: 16px; font-size: 16px; color: var(--alabaster-grey); }
+.after { margin-top: 16px; }
 
 .site-nav { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding: 16px var(--gutter); }
-.site-nav__name { font-weight: 700; text-decoration-color: transparent; }
-.site-nav__links { display: flex; gap: 28px; }
+.site-nav__name { font-weight: 600; text-decoration-color: transparent; }
+.site-nav__links { display: flex; gap: 32px; }
 
 /* The 3D scene stays put while the page scrolls over it. */
 .scene { position: fixed; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
 .scene canvas { display: block; }
-.scene__label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.scene__label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 16px; font-weight: 600; white-space: nowrap; }
 
-/* The sorting line shows everyday names, or the engineering terms when asked. */
-.scene__label--station { font-size: 14px; }
-.scene__label .term, [data-terms] .scene__label .plain { display: none; }
-[data-terms] .scene__label .term { display: inline; }
+.scene__label--component { font-size: 14px; }
 
 .pipeline__now { display: none; }
-[data-shape="sorting"] .panel { max-width: 560px; }
-.pipeline__controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.chip, .link-button { min-height: 44px; font: inherit; font-size: 16px; color: var(--white); cursor: pointer; }
-.chip { padding: 8px 16px; border: 2px solid var(--alabaster-grey); border-radius: 4px; background: var(--prussian-blue); font-weight: 700; }
+[data-shape="pipeline"] .panel { max-width: 560px; }
+.pipeline__controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.chip { min-height: 44px; font: inherit; font-size: 16px; color: var(--white); cursor: pointer; padding: 8px 16px; border: 2px solid var(--alabaster-grey); border-radius: 4px; background: var(--prussian-blue); font-weight: 600; }
 .chip:hover { border-color: var(--orange); }
 .chip[aria-pressed="true"] { border-color: var(--orange); background: var(--orange); color: var(--black); }
 .pipeline__steps { margin: 24px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
-.pipeline__steps li { padding: 6px 0 6px 16px; border-left: 4px solid transparent; }
+.pipeline__steps li { padding: 4px 0 4px 16px; border-left: 4px solid transparent; }
 .pipeline__steps li[aria-current] { border-color: var(--orange); }
 .pipeline__steps li[aria-current][data-failed] { border-color: var(--failure); }
-.link-button { margin-top: 12px; padding: 0; border: 0; background: none; text-decoration: underline 2px var(--orange); text-underline-offset: 6px; }
-.link-button[aria-pressed="true"] { font-weight: 700; }
 
 main { position: relative; z-index: 1; }
 .stop { display: flex; align-items: center; min-height: 150vh; padding: 96px var(--gutter); }
@@ -84,24 +81,43 @@ main { position: relative; z-index: 1; }
 .stop--right { justify-content: flex-end; }
 .panel { width: min(100%, 600px); }
 .stop--right .panel { width: min(100%, 500px); }
-/* The landscape fills the page, so its words get solid ground. */
-[data-shape="landscape"] .panel { padding: 32px 36px 36px; border-radius: 4px; background: var(--prussian-blue); }
+/* The landscape is behind the words here. lib/scene.ts dims it while [data-dims] text is on screen, so no boxes are needed. */
+[data-shape="landscape"] { padding-block: 96vh 64vh; }
+#work { scroll-margin-top: 24vh; }
 
-@media (max-width: 860px) {
-  /* Shape on top, words underneath on a solid ground so they stay readable. */
-  .stop, .stop--right { align-items: flex-start; justify-content: flex-start; padding-block: 52vh 24vh; min-height: 0; }
-  .stop:last-child { padding-bottom: 0; min-height: 100vh; }
-  .panel, .stop--right .panel, [data-shape="landscape"] .panel { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); padding: 28px var(--gutter) 40px; border-radius: 0; background: var(--prussian-blue); }
+/* At work: the main project first, across two columns, then the smaller ones side by side. */
+.work { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 80px 64px; width: min(100%, 1120px); }
+.work .panel { width: auto; }
+.work .panel--intro, .work .panel--main { grid-column: 1 / -1; }
+.panel--main h3 { font-size: clamp(32px, 3.6vw, 52px); }
+.points { margin: 32px 0 0; padding: 0; list-style: none; display: grid; gap: 0 64px; }
+.points li { padding: 16px 0; border-top: 1px solid var(--hairline); line-height: 1.5; }
+
+@media (min-width: 861px) {
+  .panel--main .points { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
-  [data-shape="sorting"] .panel { max-width: none; }
+  /* Shape on top, words underneath on a solid ground so they stay readable. */
+  .stop, .stop--right, [data-shape="landscape"] { align-items: flex-start; justify-content: flex-start; padding-block: 52vh 24vh; min-height: 0; }
+  .work, .work .panel { display: block; }
+  /* The ground fades in, so the shape never ends on a hard line. */
+  .panel { position: relative; }
+  .panel::before { content: ""; position: absolute; inset: auto 0 100%; height: 64px; background: linear-gradient(transparent, var(--prussian-blue)); pointer-events: none; }
+  #work { scroll-margin-top: 48vh; }
+  .stop:last-child { padding-bottom: 0; min-height: 100vh; }
+  .panel, .stop--right .panel, .work .panel { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); padding: 24px var(--gutter) 40px; border-radius: 0; background: var(--prussian-blue); }
+}
+@media (max-width: 860px) {
+  [data-shape="pipeline"] .panel { max-width: none; }
+  .pipeline__controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { padding: 4px 8px; font-size: 15px; line-height: 1.25; }
   .pipeline__now { display: block; position: fixed; top: 16px; left: var(--gutter); right: var(--gutter); z-index: -1; font-size: 16px; line-height: 1.4; }
 }
 @media (max-width: 420px) {
   .site-nav { font-size: 16px; }
   .site-nav__links { gap: 16px; }
   .scene__label { font-size: 13px; }
-  .scene__label--station { font-size: 11px; }
+  .scene__label--component { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

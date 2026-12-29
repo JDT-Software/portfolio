@@ -1,115 +1,122 @@
 /**
- * The sorting line: a simplified, anonymous model of a real integration.
- * Every route here follows the real one, so check with Jacques before changing
- * the order of steps. The data is made up, and no client or vendor is named.
+ * The event pipeline: a simplified, anonymous model of a real integration.
+ * Every route and technique here follows the real code, so check with Jacques
+ * before changing them. The data is made up. Name no client, vendor or region.
  */
-export type StationId = "source" | "queue" | "receipt" | "capture" | "planning" | "dispatch" | "transform" | "vault";
+export type ComponentId = "source" | "queue" | "receipt" | "capture" | "planning" | "dispatch" | "transform" | "database";
 
-export interface Station {
-  /** The everyday name, and the engineering term it stands for. */
-  plain: string;
-  term: string;
-  /** Centre of the station on the grid (x, z), and how high a parcel rests above it. */
+export interface PipelineComponent {
+  name: string;
+  /** Centre of the component on the grid (x, z), and how high an event rests above it. */
   place: [x: number, z: number];
   top: number;
 }
 
-export const STATIONS: Record<StationId, Station> = {
-  source: { plain: "Shop system", term: "Source system", place: [-15, -7], top: 6 },
-  queue: { plain: "Loading dock", term: "Message queue", place: [-5, -7], top: 2.2 },
-  receipt: { plain: "Stamp desk", term: "Event receipt", place: [5, -7], top: 6.5 },
-  capture: { plain: "Inspection", term: "Data capture", place: [15, -7], top: 6.5 },
-  vault: { plain: "Vault", term: "Database", place: [15, 7], top: 7.5 },
-  transform: { plain: "Repacking", term: "Transform", place: [5, 7], top: 6.5 },
-  dispatch: { plain: "Loading bay", term: "Dispatch", place: [-5, 7], top: 6.5 },
-  planning: { plain: "Planning tool", term: "Planning system", place: [-15, 7], top: 6 },
+export const COMPONENTS: Record<ComponentId, PipelineComponent> = {
+  source: { name: "Source system", place: [-15, -7], top: 6 },
+  queue: { name: "Message queue", place: [-5, -7], top: 2.2 },
+  receipt: { name: "Event receipt", place: [5, -7], top: 6.5 },
+  capture: { name: "Data capture", place: [15, -7], top: 6.5 },
+  database: { name: "Database", place: [15, 7], top: 7.5 },
+  transform: { name: "Transform", place: [5, 7], top: 6.5 },
+  dispatch: { name: "Dispatch", place: [-5, 7], top: 6.5 },
+  planning: { name: "Planning system", place: [-15, 7], top: 6 },
 };
 
 export interface Step {
-  at: StationId;
+  at: ComponentId;
   text: string;
-  /** How many parcels are still there after this step. Everything, unless it says so. */
+  /** How many events are still there after this step. Everything, unless it says so. */
   keep?: number;
   failed?: boolean;
 }
 
 export interface Scenario {
   label: string;
-  parcels: number;
+  events: number;
   steps: Step[];
 }
 
-const SAVED = "The full order is saved. Nothing has to be sent on, so it skips Repacking and Loading bay.";
-
 export const SCENARIOS = {
-  order: {
-    label: "Send an order",
-    parcels: 1,
+  webhook: {
+    label: "Webhook ingestion",
+    events: 1,
     steps: [
-      { at: "source", text: "An order changes, and a short message says so." },
-      { at: "queue", text: "The message waits in line until it can be handled." },
-      { at: "receipt", text: "It is logged, and a job is created for it." },
-      { at: "capture", text: "The job fetches the full order." },
-      { at: "vault", text: SAVED },
+      { at: "source", text: "A webhook reports that an order changed." },
+      { at: "queue", text: "The message is queued, so receiving is decoupled from processing." },
+      { at: "receipt", text: "The event is recorded and a background job is enqueued." },
+      { at: "capture", text: "The job fetches the full order from the source system's API." },
+      { at: "database", text: "The order is upserted, and the transform and dispatch stages are skipped." },
     ],
   },
-  repeat: {
-    label: "Send it twice",
-    parcels: 2,
+  duplicate: {
+    label: "Duplicate delivery",
+    events: 2,
     steps: [
-      { at: "source", text: "Two messages arrive about the same order." },
-      { at: "queue", text: "Both wait in line." },
-      { at: "receipt", text: "Both are logged, each with its own job." },
-      { at: "capture", text: "The first job fetches the latest order." },
-      { at: "capture", text: "The second sees that fetch already covers it, and stops.", keep: 1 },
-      { at: "vault", text: "The order is saved once." },
+      { at: "source", text: "Two webhooks arrive for the same order." },
+      { at: "queue", text: "Both messages are queued." },
+      { at: "receipt", text: "Each event is recorded and gets its own job." },
+      { at: "capture", text: "The first job fetches the current order." },
+      { at: "capture", text: "Idempotent handling skips the second job, because that fetch already covers its event.", keep: 1 },
+      { at: "database", text: "The upsert leaves a single order record." },
     ],
   },
-  fail: {
-    label: "Break a station",
-    parcels: 1,
+  failure: {
+    label: "Failure and retry",
+    events: 1,
     steps: [
-      { at: "source", text: "An order changes, and a short message says so." },
-      { at: "queue", text: "The message waits in line." },
-      { at: "receipt", text: "It is logged, and a job is created for it." },
-      { at: "capture", text: "The fetch fails. The job is marked as failed and stays here.", failed: true },
-      { at: "capture", text: "A timer retries it from this step, not from the start. Retries are limited, so a broken job can't loop forever." },
-      { at: "vault", text: "This time it works, and the order is saved." },
+      { at: "source", text: "A webhook reports that an order changed." },
+      { at: "queue", text: "The message is queued." },
+      { at: "receipt", text: "The event is recorded and a job is enqueued." },
+      { at: "capture", text: "The API call fails, and the event is marked as failed at this stage.", failed: true },
+      { at: "capture", text: "A scheduled job retries it from the failed stage, up to a retry limit." },
+      { at: "database", text: "The retry succeeds and the order is upserted." },
     ],
   },
-  rush: {
-    label: "Send a rush",
-    parcels: 6,
+  burst: {
+    label: "Burst load",
+    events: 6,
     steps: [
-      { at: "source", text: "Many orders change at once." },
-      { at: "queue", text: "The queue holds them all, so the stations are never flooded." },
-      { at: "receipt", text: "Each one is logged as its turn comes." },
-      { at: "capture", text: "Jobs fetch the orders at a pace the shop system can handle." },
-      { at: "vault", text: "Every order is saved." },
+      { at: "source", text: "Many orders change at once, and each one sends a webhook." },
+      { at: "queue", text: "The queue buffers the burst." },
+      { at: "receipt", text: "Each event is recorded and its job joins the backlog." },
+      { at: "capture", text: "A fixed number of workers drains the backlog, with rate-limited API calls." },
+      { at: "database", text: "Every order is upserted." },
     ],
   },
-  missed: {
-    label: "Lose a message",
-    parcels: 1,
+  reconciliation: {
+    label: "Reconciliation",
+    events: 1,
     steps: [
-      { at: "source", text: "A purchase changes, but its message never arrives.", keep: 0 },
-      { at: "source", text: "An hourly check compares recent purchases with the saved ones, and finds the gap." },
-      { at: "queue", text: "It sends a new message, which joins the line like any other." },
-      { at: "receipt", text: "It is logged, and a job is created for it." },
-      { at: "capture", text: "The job fetches the full purchase." },
-      { at: "vault", text: "The missed purchase is saved." },
+      { at: "source", text: "A purchase order changes, but its webhook never arrives.", keep: 0 },
+      { at: "source", text: "An hourly reconciliation job compares recent purchase orders with the stored ones." },
+      { at: "queue", text: "It publishes a new message for each missing or outdated one." },
+      { at: "receipt", text: "The event is recorded and a job is enqueued." },
+      { at: "capture", text: "The job fetches the full purchase order." },
+      { at: "database", text: "The upsert closes the gap." },
     ],
   },
-  plan: {
-    label: "Plan a purchase",
-    parcels: 1,
+  purchase: {
+    label: "Purchase order creation",
+    events: 1,
     steps: [
-      { at: "planning", text: "The planning tool sends a purchase to place." },
-      { at: "queue", text: "It waits in line like any other message." },
-      { at: "receipt", text: "It is logged. It already has its details, so it skips Inspection." },
-      { at: "transform", text: "It is checked and rebuilt in the shape the shop system needs." },
-      { at: "dispatch", text: "It is sent out." },
-      { at: "source", text: "The purchase order is created in the shop system." },
+      { at: "planning", text: "The planning system sends its recommended orders." },
+      { at: "queue", text: "The message is queued." },
+      { at: "receipt", text: "The event is recorded, and data capture is skipped because the payload is complete." },
+      { at: "transform", text: "The job validates the lines, groups them by supplier and prices them from past orders." },
+      { at: "dispatch", text: "Completed steps are recorded in a cache, so a retry skips them." },
+      { at: "source", text: "Draft purchase orders are created for approval." },
+    ],
+  },
+  export: {
+    label: "Nightly export",
+    events: 1,
+    steps: [
+      { at: "database", text: "The export starts once the nightly sync has finished." },
+      { at: "transform", text: "The job builds the export files and stores them." },
+      { at: "dispatch", text: "The SFTP upload fails, and the event is marked as failed at this stage.", failed: true },
+      { at: "dispatch", text: "The retry uploads the stored files without rebuilding them." },
+      { at: "planning", text: "The planning system receives the files." },
     ],
   },
 } satisfies Record<string, Scenario>;
@@ -117,15 +124,15 @@ export const SCENARIOS = {
 export type ScenarioId = keyof typeof SCENARIOS;
 
 /**
- * Where the parcels are right now. components/Pipeline.tsx moves them with GSAP
+ * Where the events are right now. components/Pipeline.tsx moves them with GSAP
  * and lib/scene.ts draws them. Positions are in grid cells.
  */
-export const MOST_PARCELS = 6;
-export const parcels = Array.from({ length: MOST_PARCELS }, () => ({ x: 0, y: 0, z: 0, size: 0, failed: 0 }));
+export const MOST_EVENTS = 6;
+export const events = Array.from({ length: MOST_EVENTS }, () => ({ x: 0, y: 0, z: 0, size: 0, failed: 0 }));
 
-/** Where parcel i rests at a station: side by side in threes, then stacked. */
-export function restingPlace(at: StationId, i: number, count: number) {
-  const { place: [x, z], top } = STATIONS[at];
+/** Where event i rests at a component: side by side in threes, then stacked. */
+export function restingPlace(at: ComponentId, i: number, count: number) {
+  const { place: [x, z], top } = COMPONENTS[at];
   const inRow = Math.min(3, count);
   return { x: x + ((i % 3) - (inRow - 1) / 2) * 2.3, y: top + Math.floor(i / 3) * 2.3, z };
 }

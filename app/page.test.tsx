@@ -1,27 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import HomePage from "./page";
 import { FORMATIONS } from "@/lib/formations";
+
+const names = (level: number) => screen.getAllByRole("heading", { level }).map((h) => h.textContent);
 
 describe("Home page", () => {
   it("tells the whole story in readable text, without the 3D scene", () => {
     render(<HomePage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("C# and .NET backend developer in Cape Town");
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "Tuiswys", "Every order counts once", "Background", "Follow the parcel", "Get in touch",
-    ]);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("I'm Jacques, a C# and .NET backend developer in Cape Town.");
+    expect(names(2)).toEqual(["At work", "Tuiswys", "Under the hood", "Background", "Get in touch"]);
     expect(screen.getByRole("link", { name: "Visit Tuiswys" })).toHaveAttribute("href", "https://tuiswys.com");
-    expect(screen.getByText(/Webwiser/)).toBeInTheDocument();
+    expect(screen.getByText(/Over 1,300 automated tests/)).toBeInTheDocument();
+    expect(screen.getByText(/I managed packhouse teams in citrus/)).toBeInTheDocument();
   });
 
-  it("has a section for every 3D shape", () => {
+  it("puts the job first, with the event pipeline right after the main project", () => {
     const { container } = render(<HomePage />);
-    expect(container.querySelectorAll("[data-shape]")).toHaveLength(FORMATIONS.length);
+    const work = within(container.querySelector<HTMLElement>("#work")!);
+    expect(work.getByText("Junior Backend Engineer, Webwiser")).toBeInTheDocument();
+    expect(work.getByText("March 2026 to now")).toBeInTheDocument();
+    expect(names(3)).toEqual([
+      "ERP and supply chain planning integration", "Event-driven integration", "Archiving, vouchers and order flows", "Second store support",
+    ]);
+    expect(work.getAllByRole("listitem")).toHaveLength(6);
+  });
+
+  it("has a section for every 3D shape, in the same order", () => {
+    const { container } = render(<HomePage />);
+    const shapes = [...container.querySelectorAll<HTMLElement>("[data-shape]")].map((s) => s.dataset.shape);
+    expect(shapes).toEqual(FORMATIONS.map((f) => f.name));
   });
 
   it("has the places the menu links to", () => {
     const { container } = render(<HomePage />);
-    expect(container.querySelector("#work")).toHaveTextContent("Tuiswys");
+    expect(container.querySelector("#work")).toHaveTextContent("At work");
     expect(container.querySelector("#contact")).toHaveTextContent("Get in touch");
   });
 });

@@ -5,27 +5,24 @@ import { SCENARIOS } from "@/lib/pipeline";
 
 const steps = () => within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
 
-it("explains the order route before anything is pressed", () => {
+it("explains webhook ingestion before anything is pressed", () => {
   render(<Pipeline />);
-  expect(steps()).toHaveLength(SCENARIOS.order.steps.length);
-  expect(steps()[0]).toHaveTextContent("Shop system");
+  expect(steps()).toHaveLength(SCENARIOS.webhook.steps.length);
+  expect(steps()[0]).toHaveTextContent("Source system");
 });
 
-it("shows the steps of the parcel that was sent", () => {
+it("offers every scenario, and nothing else", () => {
   render(<Pipeline />);
-  fireEvent.click(screen.getByRole("button", { name: "Break a station" }));
-  expect(steps()).toHaveLength(SCENARIOS.fail.steps.length);
-  expect(screen.getByRole("button", { name: "Break a station" })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("button", { name: "Send an order" })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+    "Webhook ingestion", "Duplicate delivery", "Failure and retry", "Burst load", "Reconciliation",
+    "Purchase order creation", "Nightly export",
+  ]);
 });
 
-it("switches the station names to the engineering terms and back", () => {
+it("shows the steps of the chosen scenario", () => {
   render(<Pipeline />);
-  const toggle = screen.getByRole("button", { name: "Show real terms" });
-  fireEvent.click(toggle);
-  expect(steps()[1]).toHaveTextContent("Message queue");
-  expect(document.documentElement).toHaveAttribute("data-terms");
-  fireEvent.click(toggle);
-  expect(steps()[1]).toHaveTextContent("Loading dock");
-  expect(document.documentElement).not.toHaveAttribute("data-terms");
+  fireEvent.click(screen.getByRole("button", { name: "Nightly export" }));
+  expect(steps()).toHaveLength(SCENARIOS.export.steps.length);
+  expect(screen.getByRole("button", { name: "Nightly export" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Webhook ingestion" })).toHaveAttribute("aria-pressed", "false");
 });

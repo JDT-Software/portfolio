@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { STATIONS } from "@/lib/pipeline";
+import { COMPONENTS } from "@/lib/pipeline";
 
 const LABELS = { shop: "Shop", api: "API", database: "Database", email: "Email" };
 
@@ -33,8 +33,8 @@ export function Scene() {
   return (
     <div className="scene" ref={root} aria-hidden="true">
       {Object.entries(LABELS).map(([key, text]) => <span key={key} className="scene__label" data-label={key}>{text}</span>)}
-      {Object.entries(STATIONS).map(([key, { plain, term }]) => (
-        <span key={key} className="scene__label scene__label--station" data-label={key}><span className="plain">{plain}</span><span className="term">{term}</span></span>
+      {Object.entries(COMPONENTS).map(([key, { name }]) => (
+        <span key={key} className="scene__label scene__label--component" data-group="pipeline" data-label={key}>{name}</span>
       ))}
     </div>
   );
