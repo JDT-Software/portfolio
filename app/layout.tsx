@@ -14,7 +14,7 @@ const schibsted = Schibsted_Grotesk({
 
 export const metadata: Metadata = {
   title: { default: "Jacques du Toit | .NET backend developer", template: "%s | Jacques du Toit" },
-  description: `${INTRO.title} ${INTRO.lead}`,
+  description: `${INTRO.name}, ${INTRO.role}. ${INTRO.lead}`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

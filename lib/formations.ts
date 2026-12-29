@@ -1,4 +1,5 @@
 import { COMPONENTS, type ComponentId } from "./pipeline";
+import { LANES } from "./sorter";
 
 /**
  * The shapes the blocks build, as plain data. Each shape is a list of grid
@@ -63,6 +64,19 @@ const csharp = [
     const across = Math.abs(Math.abs(y - 9) - 4) <= 1 && Math.abs(slant) <= 8;
     return upright || across ? ORANGE : null;
   }),
+];
+
+/** A packhouse line: one belt in, a sizing gate, and a lane and a bin for each size. The fruit is drawn by the scene. */
+const belt = (w: number, d: number, x: number, z: number) => box(w, 1, d, [x, 0, z], (a, _, b) => ((w > d ? a : b) % 4 === 0 ? GREY : BLUE));
+const sorter = [
+  ...belt(19, 5, -8, 0),
+  ...belt(5, 21, 4, 0),
+  ...box(3, 8, 9, [-3, 1, 0], (_, y, z) => (y > 5 ? (y === 6 ? ORANGE : WHITE) : z === 0 || z === 8 ? WHITE : null)),
+  ...LANES.flatMap(({ z }) => [
+    ...belt(5, 5, 9, z),
+    ...box(7, 5, 7, [15, -5, z], (x, y, d) => (y === 0 ? GREY : x === 0 || x === 6 || d === 0 || d === 6 ? WHITE : null)),
+  ]),
+  ...[-15, -9].flatMap((x) => [-2, 2].flatMap((z) => box(1, 5, 1, [x, -5, z], GREY))),
 ];
 
 /** A 3 × 5 pixel alphabet, just big enough for the book's cover. */
@@ -149,6 +163,7 @@ const land = formation("landscape", landscape); // used more than once
 /** One per section of the page, in order. */
 export const FORMATIONS: Formation[] = [
   formation("csharp", csharp),
+  formation("sorter", sorter),
   land,
   formation("pipeline", pipeline),
   land,

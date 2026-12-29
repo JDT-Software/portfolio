@@ -1,8 +1,10 @@
 import { ContactLinks } from "@/components/ContactLinks";
+import { Photo, Quote } from "@/components/Fill";
+import { Moments } from "@/components/Moments";
 import { Pipeline } from "@/components/Pipeline";
 import { ProjectWork } from "@/components/ProjectWork";
 import { Scene } from "@/components/Scene";
-import { BACKGROUND, CONTACT, INTRO, MAIN_PROJECT, OTHER_PROJECTS, PIPELINE, TUISWYS, UNDER_THE_HOOD, WORK } from "@/lib/data";
+import { ABOUT, CONTACT, DECISION, INTRO, MAIN_PROJECT, OTHER_PROJECTS, PHOTO, PIPELINE, QUOTES, STORY, TUISWYS, UNDER_THE_HOOD, WORK } from "@/lib/data";
 
 /** Each data-shape section is one stop on the scroll, and one shape in lib/formations.ts. */
 export default function HomePage() {
@@ -12,9 +14,19 @@ export default function HomePage() {
       <main id="content" tabIndex={-1}>
         <section className="stop" data-shape="csharp">
           <div className="panel">
-            <h1>{INTRO.title}</h1>
-            <p className="lead">{INTRO.lead}</p>
+            <Photo photo={PHOTO} />
+            <h1>{INTRO.name}</h1>
+            <p className="lead"><strong>{INTRO.role}</strong></p>
+            <p className="after">{INTRO.lead}</p>
             <ContactLinks show={["cv", "github"]} />
+          </div>
+        </section>
+
+        <section className="stop stop--right" data-shape="sorter">
+          <div className="panel">
+            <h2>{STORY.title}</h2>
+            <p className="lead">{STORY.text}</p>
+            <Moments moments={STORY.moments} />
           </div>
         </section>
 
@@ -40,6 +52,7 @@ export default function HomePage() {
         <section className="stop" data-shape="landscape">
           <div className="work" data-dims>
             {OTHER_PROJECTS.map((project) => <div className="panel" key={project.title}><ProjectWork project={project} /></div>)}
+            <div className="panel panel--wide"><Quote quote={QUOTES.work} /></div>
           </div>
         </section>
 
@@ -48,6 +61,7 @@ export default function HomePage() {
             <h2>{TUISWYS.title}</h2>
             <p className="lead">{TUISWYS.summary}</p>
             <p className="small">{TUISWYS.tech}</p>
+            <Quote quote={QUOTES.tuiswys} />
             <div className="row"><a className="btn" href={TUISWYS.url}>Visit Tuiswys</a></div>
           </div>
         </section>
@@ -59,11 +73,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="stop stop--right" data-shape="landscape">
-          <div className="panel" data-dims>
-            <h2>{BACKGROUND.title}</h2>
-            <p className="lead"><strong>{BACKGROUND.label}</strong></p>
-            <p className="after">{BACKGROUND.text}</p>
+        <section className="stop" data-shape="landscape">
+          <div className="work" data-dims>
+            {[DECISION, ABOUT].map(({ title, moments }) => (
+              <div className="panel" key={title}><h2>{title}</h2><Moments moments={moments} /></div>
+            ))}
           </div>
         </section>
 

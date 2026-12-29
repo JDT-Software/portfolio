@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TUISWYS } from "./data";
 import { COMPONENTS, MOST_EVENTS, events, type ComponentId } from "./pipeline";
 import { BLOCKS, FORMATIONS, HINGE, SYSTEM, foldCover, seeded } from "./formations";
+import { LANES, fruitAt } from "./sorter";
 
 const CELL = 0.3; // one grid cell, in world units
 const FAILURE = new THREE.Color("#e5383b"); // the same red as --failure in globals.css
@@ -12,6 +13,7 @@ const EVENT = new THREE.Color("#fca311");
 /** Where each shape sits and how it is turned: side (-1 left, 1 right), tilt, turn, size. */
 const POSES: Record<string, { side: number; tilt: number; turn: number; size: number; sway: number }> = {
   csharp: { side: 1, tilt: 0.05, turn: -0.42, size: 1, sway: 0.16 },
+  sorter: { side: -1, tilt: 0.6, turn: 0.42, size: 0.95, sway: 0.06 },
   book: { side: -1, tilt: 0.1, turn: 0.34, size: 1.1, sway: 0.06 },
   system: { side: 1, tilt: 0.55, turn: -0.5, size: 1, sway: 0.12 },
   landscape: { side: 0, tilt: 0.24, turn: 0.3, size: 2.5, sway: 0.04 },
@@ -66,6 +68,14 @@ export function startScene(root: HTMLElement): () => void {
   const orders = new THREE.InstancedMesh(cube, new THREE.MeshBasicMaterial({ color: "#fca311" }), ROUTES.length * PER_ROUTE);
   orders.frustumCulled = false;
   group.add(orders);
+
+  // The fruit on the packhouse line. Scrolling on turns it into data: round becomes square.
+  const FRUIT = 15;
+  const peel = new THREE.MeshStandardMaterial({ color: "#fca311", roughness: 0.55 });
+  const ball = new THREE.IcosahedronGeometry(CELL / 2, 3);
+  const fruit = new THREE.InstancedMesh(ball, peel, FRUIT);
+  const data = new THREE.InstancedMesh(cube, peel, FRUIT);
+  [fruit, data].forEach((mesh) => { mesh.frustumCulled = false; mesh.castShadow = true; group.add(mesh); });
 
   // The events on the event pipeline. components/Pipeline.tsx moves them.
   const eventMesh = new THREE.InstancedMesh(cube, new THREE.MeshBasicMaterial(), MOST_EVENTS);
@@ -150,7 +160,7 @@ export function startScene(root: HTMLElement): () => void {
   resize();
 
   /* ---- What GSAP drives: stage follows the scroll, built 0 to 1 is the opening ---- */
-  const state = { stage: 0, built: 0, open: 0, dim: 0 }; // open: the book. dim: how far the landscape has sunk behind text
+  const state = { stage: 0, built: 0, open: 0, digital: 0, dim: 0 }; // open: the book. digital: fruit turned into data. dim: how far the landscape has sunk behind text
   const pointer = { x: 0, y: 0 };
   const media = gsap.matchMedia();
   let calm = false;
@@ -178,6 +188,11 @@ export function startScene(root: HTMLElement): () => void {
     gsap.fromTo(state, { open: 0 }, {
       open: 1, ease: "none", immediateRender: false,
       scrollTrigger: { trigger: "[data-shape=book]", start: "top 28%", end: () => (narrow ? "top 4%" : "top -18%"), scrub: 0.7 },
+    });
+
+    gsap.fromTo(state, { digital: 0 }, {
+      digital: 1, ease: "none", immediateRender: false,
+      scrollTrigger: { trigger: "[data-shape=sorter]", start: () => (narrow ? "top 12%" : "top 0%"), end: () => (narrow ? "top -10%" : "top -40%"), scrub: 0.7 },
     });
 
     gsap.to(state, { built: 1, duration: 2.4, ease: "power2.inOut" });
@@ -271,6 +286,24 @@ export function startScene(root: HTMLElement): () => void {
       [printed, printedBack, paper, paperBack].forEach((side) => { side.opacity = shown; });
     }
 
+    const sorting = near(state.stage, "sorter");
+    fruit.visible = data.visible = sorting > 0;
+    if (sorting > 0) {
+      for (let i = 0; i < FRUIT; i++) {
+        const lane = (i * 2) % LANES.length;
+        const s = (time * 0.05 + i / FRUIT) % 1;
+        const { x, y, z } = fruitAt(s, lane);
+        const square = smooth(gsap.utils.clamp(0, 1, state.digital * 2 - s)); // the first fruit in changes first
+        const size = LANES[lane].size * sorting * Math.min(1, s * 14, (1 - s) * 14);
+        place.set(x, y, z).multiplyScalar(CELL);
+        matrix.compose(place, none, scale.setScalar(Math.max(0.001, size * (1 - square))));
+        fruit.setMatrixAt(i, matrix);
+        matrix.compose(place, none, scale.setScalar(Math.max(0.001, size * square * 0.9)));
+        data.setMatrixAt(i, matrix);
+      }
+      fruit.instanceMatrix.needsUpdate = data.instanceMatrix.needsUpdate = true;
+    }
+
     const live = near(state.stage, "system");
     orders.visible = live > 0;
     if (live > 0) {
@@ -332,7 +365,7 @@ export function startScene(root: HTMLElement): () => void {
     renderer.setAnimationLoop(null);
     media.revert();
     watcher.disconnect();
-    [cube, blocks.material, orders.material, eventMesh.material, rightPage.geometry, ...leaves.map(({ shape }) => shape), printed, printedBack, paper, paperBack, picture].flat().forEach((item) => item.dispose());
+    [cube, ball, peel, blocks.material, orders.material, eventMesh.material, rightPage.geometry, ...leaves.map(({ shape }) => shape), printed, printedBack, paper, paperBack, picture].flat().forEach((item) => item.dispose());
     renderer.dispose();
     renderer.domElement.remove();
   };

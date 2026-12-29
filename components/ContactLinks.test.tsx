@@ -10,9 +10,10 @@ describe("ContactLinks", () => {
     expect(screen.getByRole("link", { name: "Email Jacques" })).toHaveAttribute("href", "mailto:me@example.com");
   });
 
-  it("leaves out the CV link until there is a CV", () => {
+  it("marks the CV as still to come until there is one", () => {
     render(<ContactLinks contact={contact} show={["cv", "github"]} />);
     expect(screen.queryByRole("link", { name: "Download CV" })).not.toBeInTheDocument();
+    expect(screen.getByText("CV")).toHaveTextContent("To add: CV");
     expect(screen.getByRole("link", { name: "Open GitHub" })).toHaveAttribute("href", contact.github);
   });
 

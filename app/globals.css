@@ -29,7 +29,8 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
 h1 { font-size: clamp(36px, 4.6vw, 66px); }
 h2, h3.big { font-size: clamp(36px, 4.6vw, 66px); }
 h3 { font-size: 28px; }
-strong, h1, h2, h3 { font-weight: 600; }
+h4 { margin: 32px 0 8px; font-size: 18px; line-height: 1.25; }
+strong, dt, h1, h2, h3, h4 { font-weight: 600; }
 p { max-width: 62ch; }
 
 a {
@@ -91,7 +92,21 @@ main { position: relative; z-index: 1; }
 .work .panel--intro, .work .panel--main { grid-column: 1 / -1; }
 .panel--main h3 { font-size: clamp(32px, 3.6vw, 52px); }
 .points { margin: 32px 0 0; padding: 0; list-style: none; display: grid; gap: 0 64px; }
-.points li { padding: 16px 0; border-top: 1px solid var(--hairline); line-height: 1.5; }
+.points li, .points > div { padding: 16px 0; border-top: 1px solid var(--hairline); line-height: 1.5; }
+
+.points dd { margin: 4px 0 0; }
+h4 + .points { margin-top: 16px; }
+.work h2 { font-size: clamp(32px, 3.6vw, 52px); }
+.work .panel--intro h2 { font-size: clamp(36px, 4.6vw, 66px); }
+.work .panel--wide { grid-column: 1 / -1; }
+
+/* Gaps that Jacques still has to fill. Dashed, so nobody mistakes one for finished words. */
+.stub { display: inline-block; padding: 4px 12px; border: 2px dashed var(--alabaster-grey); border-radius: 4px; font-size: 16px; line-height: 1.5; }
+.photo { width: 160px; height: 160px; margin-bottom: 32px; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+.photo .stub { display: grid; place-content: center; width: 100%; height: 100%; text-align: center; }
+.quote { margin: 24px 0 0; }
+.quote blockquote { margin: 0; max-width: 40ch; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.5; }
 
 @media (min-width: 861px) {
   .panel--main .points { grid-template-columns: 1fr 1fr; }

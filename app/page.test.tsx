@@ -8,14 +8,14 @@ const names = (level: number) => screen.getAllByRole("heading", { level }).map((
 describe("Home page", () => {
   it("tells the whole story in readable text, without the 3D scene", () => {
     render(<HomePage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("I'm Jacques, a C# and .NET backend developer in Cape Town.");
-    expect(names(2)).toEqual(["At work", "Tuiswys", "Under the hood", "Background", "Get in touch"]);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Jacques du Toit");
+    expect(names(2)).toEqual(["Before code", "At work", "Tuiswys", "Under the hood", "A decision I'm proud of", "About me", "Get in touch"]);
     expect(screen.getByRole("link", { name: "Visit Tuiswys" })).toHaveAttribute("href", "https://tuiswys.com");
     expect(screen.getByText(/Over 1,300 automated tests/)).toBeInTheDocument();
     expect(screen.getByText(/I managed packhouse teams in citrus/)).toBeInTheDocument();
   });
 
-  it("puts the job first, with the event pipeline right after the main project", () => {
+  it("tells the packhouse story before the job, with the event pipeline right after the main project", () => {
     const { container } = render(<HomePage />);
     const work = within(container.querySelector<HTMLElement>("#work")!);
     expect(work.getByText("Junior Backend Engineer, Webwiser")).toBeInTheDocument();
@@ -24,12 +24,21 @@ describe("Home page", () => {
       "ERP and supply chain planning integration", "Event-driven integration", "Archiving, vouchers and order flows", "Second store support",
     ]);
     expect(work.getAllByRole("listitem")).toHaveLength(6);
+    expect(work.getByText("The problem")).toBeInTheDocument();
+    expect(work.getByText("The result")).toBeInTheDocument();
   });
 
   it("has a section for every 3D shape, in the same order", () => {
     const { container } = render(<HomePage />);
     const shapes = [...container.querySelectorAll<HTMLElement>("[data-shape]")].map((s) => s.dataset.shape);
     expect(shapes).toEqual(FORMATIONS.map((f) => f.name));
+  });
+
+  it("marks everything that Jacques still has to supply", () => {
+    const { container } = render(<HomePage />);
+    const stubs = [...container.querySelectorAll(".stub")].map((s) => s.textContent);
+    expect(stubs.length).toBeGreaterThan(0);
+    expect(stubs.every((text) => text?.startsWith("To add: "))).toBe(true);
   });
 
   it("has the places the menu links to", () => {

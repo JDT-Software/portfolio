@@ -1,3 +1,4 @@
+import { StubNote } from "@/components/Fill";
 import { CONTACT } from "@/lib/data";
 import type { Contact } from "@/lib/types";
 
@@ -10,7 +11,7 @@ export function ContactLinks({ contact = CONTACT, show }: { contact?: Contact; s
       <li><a className="btn" href={`mailto:${contact.email}`}>Email Jacques</a></li>
       {show.map((key) => {
         const href = contact[key];
-        return href && <li key={key}><a href={href}>{LABELS[key]}</a></li>;
+        return <li key={key}>{href ? <a href={href}>{LABELS[key]}</a> : <StubNote>CV</StubNote>}</li>;
       })}
     </ul>
   );

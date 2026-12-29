@@ -1,8 +1,27 @@
-import type { Contact, Project } from "./types";
+import type { Contact, Copy, Picture, Project, Said, Stub } from "./types";
+
+/**
+ * Anything written as { stub: "…" } is still to come from Jacques. The page
+ * marks it "To add". Replace the whole { stub } with the real words to fill it.
+ */
 
 export const INTRO = {
-  title: "I'm Jacques, a C# and .NET backend developer in Cape Town.",
+  name: "Jacques du Toit",
+  role: "C# and .NET backend developer in Cape Town",
   lead: "I build APIs and integrations that move orders and stock between online shops and business systems.",
+};
+
+/** Put the picture in public/images, then use { src: "/images/…", alt: "…" }. */
+export const PHOTO: Picture | Stub = { stub: "photo of me" };
+
+export const STORY: { title: string; text: string; moments: { label: string; text: Copy }[] } = {
+  title: "Before code",
+  text: "I managed packhouse teams in citrus and worked with automated fruit-sizing software. It taught me that once you know what to measure, the solution is usually in the numbers.",
+  moments: [
+    { label: "A problem I solved", text: "I used a Globalscan 6, a camera-based fruit sorter, to its full potential. I widened its defect detection criteria, so it looked for more kinds of faults." },
+    { label: "What changed", text: "More detailed faults were sortable." },
+    { label: "How it led to code", text: "I wanted to know more about how a computer communicates with a machine, and how automation works." },
+  ],
 };
 
 export const CONTACT: Contact = {
@@ -23,6 +42,8 @@ export const MAIN_PROJECT: Project = {
   title: "ERP and supply chain planning integration",
   summary:
     "I was the main developer, with senior guidance. It's a .NET service connecting an ERP to a demand-planning system.",
+  problem: "An ERP and a demand-planning system had to share orders, products, stock and suppliers, and turn recommended orders into purchase orders.",
+  result: { stub: "what got better for the people using it, with a number if possible" },
   points: [
     { label: "Data sync", text: "adapted an existing event-processing framework to sync orders, products, stock and suppliers, with rate limiting and retries for ERP requests." },
     { label: "Daily export", text: "after the nightly sync, builds eight data files and a control file and sends them over SFTP. Building and sending are separate, so a failed upload can be retried." },
@@ -36,6 +57,8 @@ export const MAIN_PROJECT: Project = {
 export const OTHER_PROJECTS: Project[] = [
   {
     title: "Archiving, vouchers and order flows",
+    problem: { stub: "what was going wrong or slowing people down" },
+    result: { stub: "what changed afterwards" },
     points: [
       { text: "Built the first version of batched archiving for old integration events, copying and counting records before deleting them." },
       { text: "Built Shopify voucher webhooks that cope with repeat deliveries and temporary failures." },
@@ -45,6 +68,8 @@ export const OTHER_PROJECTS: Project[] = [
   },
   {
     title: "Second store support",
+    problem: { stub: "why a second store was needed" },
+    result: { stub: "what the business could do afterwards" },
     points: [
       { text: "Extended the API to support a second Shopify store without changing existing callers." },
       { text: "Built a background job that links customers to that store, with retries and failure-path tests." },
@@ -66,10 +91,28 @@ export const UNDER_THE_HOOD = {
   text: "Payment notifications are verified and repeats are ignored. The paid order, download access and queued email are saved together. Over 1,300 automated tests cover it.",
 };
 
-export const BACKGROUND = {
-  title: "Background",
-  label: "Before code",
-  text: "I managed packhouse teams in citrus and worked with automated fruit-sizing software. It taught me that once you know what to measure, the solution is usually in the numbers.",
+/** Only quote people who have agreed to it. */
+export const QUOTES: Record<"work" | "tuiswys", Said | Stub> = {
+  work: { stub: "a sentence from a senior at Webwiser, with their permission" },
+  tuiswys: { stub: "a sentence from the owner of Tuiswys, with their permission" },
+};
+
+export const DECISION: { title: string; moments: { label: string; text: Copy }[] } = {
+  title: "A decision I'm proud of",
+  moments: [
+    { label: "What broke", text: { stub: "the problem, in a sentence or two" } },
+    { label: "What I tried", text: { stub: "the options I looked at" } },
+    { label: "What I chose, and why", text: { stub: "the fix and the reason for it" } },
+  ],
+};
+
+export const ABOUT: { title: string; moments: { label: string; text: Copy }[] } = {
+  title: "About me",
+  moments: [
+    { label: "Why backend", text: { stub: "what I enjoy about this work" } },
+    { label: "Learning now", text: { stub: "what I'm reading, building or practising" } },
+    { label: "Away from the screen", text: { stub: "a hobby or two" } },
+  ],
 };
 
 /** The components and steps themselves are in lib/pipeline.ts, next to their routes. */
