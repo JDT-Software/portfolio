@@ -16,7 +16,7 @@ export function Fill({ value }: { value: Copy }) {
 export function Photo({ photo }: { photo: Picture | Stub }) {
   return (
     <div className="photo">
-      {isStub(photo) ? <StubNote>{photo.stub}</StubNote> : <Image src={photo.src} alt={photo.alt} width={320} height={320} />}
+      {isStub(photo) ? <StubNote>{photo.stub}</StubNote> : <Image src={photo.src} alt={photo.alt} width={320} height={400} />}
     </div>
   );
 }

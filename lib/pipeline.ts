@@ -1,138 +1,59 @@
 /**
  * The event pipeline: a simplified, anonymous model of a real integration.
- * Every route and technique here follows the real code, so check with Jacques
- * before changing them. The data is made up. Name no client, vendor or region.
+ * This is the normal flow, webhook-driven ingestion; lib/inbound.ts has the
+ * inverse one. The route and terms come from
+ * Jacques's trace of the real code, so check with them before changing either.
+ * The data is made up. Name no client, vendor or region.
  */
-export type ComponentId = "source" | "queue" | "receipt" | "capture" | "planning" | "dispatch" | "transform" | "database";
+export type ComponentId = "erp" | "queue" | "log" | "capture" | "transform" | "dispatch" | "scp" | "database";
 
 export interface PipelineComponent {
   name: string;
-  /** Centre of the component on the grid (x, z), and how high an event rests above it. */
+  /** Centre of the component on the grid (x, z), and its height in cells. */
   place: [x: number, z: number];
-  top: number;
+  height: number;
 }
 
+const LINE = -4; // the main line runs along x at this z
 export const COMPONENTS: Record<ComponentId, PipelineComponent> = {
-  source: { name: "Source system", place: [-15, -7], top: 6 },
-  queue: { name: "Message queue", place: [-5, -7], top: 2.2 },
-  receipt: { name: "Event receipt", place: [5, -7], top: 6.5 },
-  capture: { name: "Data capture", place: [15, -7], top: 6.5 },
-  database: { name: "Database", place: [15, 7], top: 7.5 },
-  transform: { name: "Transform", place: [5, 7], top: 6.5 },
-  dispatch: { name: "Dispatch", place: [-5, 7], top: 6.5 },
-  planning: { name: "Planning system", place: [-15, 7], top: 6 },
+  erp: { name: "ERP", place: [-24, LINE], height: 5 },
+  queue: { name: "Message queue", place: [-16, LINE], height: 2 },
+  log: { name: "Event log", place: [-8, LINE], height: 5 },
+  capture: { name: "Data capture stage", place: [0, LINE], height: 6 },
+  transform: { name: "Transform stage", place: [8, LINE], height: 7 },
+  dispatch: { name: "Dispatch stage", place: [16, LINE], height: 5 },
+  scp: { name: "SCP system", place: [24, LINE], height: 7 },
+  database: { name: "Relational database", place: [4, 6], height: 3 },
 };
 
 export interface Step {
   at: ComponentId;
   text: string;
-  /** How many events are still there after this step. Everything, unless it says so. */
-  keep?: number;
-  failed?: boolean;
 }
 
-export interface Scenario {
-  label: string;
-  events: number;
-  steps: Step[];
-}
-
-export const SCENARIOS = {
-  webhook: {
-    label: "Webhook ingestion",
-    events: 1,
-    steps: [
-      { at: "source", text: "A webhook reports that an order changed." },
-      { at: "queue", text: "The message is queued, so receiving is decoupled from processing." },
-      { at: "receipt", text: "The event is recorded and a background job is enqueued." },
-      { at: "capture", text: "The job fetches the full order from the source system's API." },
-      { at: "database", text: "The order is upserted, and the transform and dispatch stages are skipped." },
-    ],
-  },
-  duplicate: {
-    label: "Duplicate delivery",
-    events: 2,
-    steps: [
-      { at: "source", text: "Two webhooks arrive for the same order." },
-      { at: "queue", text: "Both messages are queued." },
-      { at: "receipt", text: "Each event is recorded and gets its own job." },
-      { at: "capture", text: "The first job fetches the current order." },
-      { at: "capture", text: "Idempotent handling skips the second job, because that fetch already covers its event.", keep: 1 },
-      { at: "database", text: "The upsert leaves a single order record." },
-    ],
-  },
-  failure: {
-    label: "Failure and retry",
-    events: 1,
-    steps: [
-      { at: "source", text: "A webhook reports that an order changed." },
-      { at: "queue", text: "The message is queued." },
-      { at: "receipt", text: "The event is recorded and a job is enqueued." },
-      { at: "capture", text: "The API call fails, and the event is marked as failed at this stage.", failed: true },
-      { at: "capture", text: "A scheduled job retries it from the failed stage, up to a retry limit." },
-      { at: "database", text: "The retry succeeds and the order is upserted." },
-    ],
-  },
-  burst: {
-    label: "Burst load",
-    events: 6,
-    steps: [
-      { at: "source", text: "Many orders change at once, and each one sends a webhook." },
-      { at: "queue", text: "The queue buffers the burst." },
-      { at: "receipt", text: "Each event is recorded and its job joins the backlog." },
-      { at: "capture", text: "A fixed number of workers drains the backlog, with rate-limited API calls." },
-      { at: "database", text: "Every order is upserted." },
-    ],
-  },
-  reconciliation: {
-    label: "Reconciliation",
-    events: 1,
-    steps: [
-      { at: "source", text: "A purchase order changes, but its webhook never arrives.", keep: 0 },
-      { at: "source", text: "An hourly reconciliation job compares recent purchase orders with the stored ones." },
-      { at: "queue", text: "It publishes a new message for each missing or outdated one." },
-      { at: "receipt", text: "The event is recorded and a job is enqueued." },
-      { at: "capture", text: "The job fetches the full purchase order." },
-      { at: "database", text: "The upsert closes the gap." },
-    ],
-  },
-  purchase: {
-    label: "Purchase order creation",
-    events: 1,
-    steps: [
-      { at: "planning", text: "The planning system sends its recommended orders." },
-      { at: "queue", text: "The message is queued." },
-      { at: "receipt", text: "The event is recorded, and data capture is skipped because the payload is complete." },
-      { at: "transform", text: "The job validates the lines, groups them by supplier and prices them from past orders." },
-      { at: "dispatch", text: "Completed steps are recorded in a cache, so a retry skips them." },
-      { at: "source", text: "Draft purchase orders are created for approval." },
-    ],
-  },
-  export: {
-    label: "Nightly export",
-    events: 1,
-    steps: [
-      { at: "database", text: "The export starts once the nightly sync has finished." },
-      { at: "transform", text: "The job builds the export files and stores them." },
-      { at: "dispatch", text: "The SFTP upload fails, and the event is marked as failed at this stage.", failed: true },
-      { at: "dispatch", text: "The retry uploads the stored files without rebuilding them." },
-      { at: "planning", text: "The planning system receives the files." },
-    ],
-  },
-} satisfies Record<string, Scenario>;
-
-export type ScenarioId = keyof typeof SCENARIOS;
+export const STEPS: Step[] = [
+  { at: "erp", text: "A record changes, and the ERP sends a webhook." },
+  { at: "queue", text: "The queue buffers the webhook until the middleware is ready." },
+  { at: "log", text: "The transaction event is stored as Pending before any processing starts." },
+  { at: "capture", text: "API callbacks to the ERP fetch the full record." },
+  { at: "database", text: "The full record is saved in PostgreSQL." },
+  { at: "transform", text: "This stage is skipped, because the record's only destination is the database." },
+  { at: "dispatch", text: "This stage is skipped too, and the event is finished with the status DispatchSkipped." },
+];
 
 /**
- * Where the events are right now. components/Pipeline.tsx moves them with GSAP
- * and lib/scene.ts draws them. Positions are in grid cells.
+ * What the scene shows right now. lib/playFlow.ts moves these with GSAP and
+ * lib/scene.ts draws them. Positions are in grid cells; y is the underside.
  */
-export const MOST_EVENTS = 6;
-export const events = Array.from({ length: MOST_EVENTS }, () => ({ x: 0, y: 0, z: 0, size: 0, failed: 0 }));
-
-/** Where event i rests at a component: side by side in threes, then stacked. */
-export function restingPlace(at: ComponentId, i: number, count: number) {
-  const { place: [x, z], top } = COMPONENTS[at];
-  const inRow = Math.min(3, count);
-  return { x: x + ((i % 3) - (inRow - 1) / 2) * 2.3, y: top + Math.floor(i / 3) * 2.3, z };
-}
+export const EVENT_SIZE = 1.9; // cells
+export const BELT = -0.5; // the top of the belts
+const cube = () => ({ x: 0, y: BELT, z: 0, size: 0, faded: 0, squash: 0 });
+export const event = cube(); // the transaction event
+export const record = cube(); // the copy that goes to the database
+/** The API callback: how far the beam reaches back to the ERP, and how far the data has come along it. */
+export const callback = { reach: 0, fetched: 0 };
+/** Which flow is on show. swap runs from 0 to 1 as the ERP and the SCP system trade places for the inverse one. */
+export const view = { inverse: false, swap: 0 };
+/** Rings that run through the floor, and bits that fly off. t goes from 0 to 1; at 1 there is nothing to see. */
+export const ripples = Array.from({ length: 3 }, () => ({ x: 0, z: 0, force: 1, t: 1 }));
+export const sparks = Array.from({ length: 2 }, () => ({ x: 0, y: 0, z: 0, t: 1 }));

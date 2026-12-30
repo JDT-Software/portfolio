@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { STATIONS } from "@/lib/order";
 import { COMPONENTS } from "@/lib/pipeline";
 
-const LABELS = { shop: "Shop", api: "API", database: "Database", email: "Email" };
+const LABELS = { system: STATIONS, pipeline: COMPONENTS };
 
 /** The 3D backdrop. Decoration only: everything it shows is also said in the page text. */
 export function Scene() {
@@ -32,10 +33,9 @@ export function Scene() {
 
   return (
     <div className="scene" ref={root} aria-hidden="true">
-      {Object.entries(LABELS).map(([key, text]) => <span key={key} className="scene__label" data-label={key}>{text}</span>)}
-      {Object.entries(COMPONENTS).map(([key, { name }]) => (
-        <span key={key} className="scene__label scene__label--component" data-group="pipeline" data-label={key}>{name}</span>
-      ))}
+      {Object.entries(LABELS).map(([shape, places]) => Object.entries(places).map(([key, { name }]) => (
+        <span key={shape + key} className="scene__label" data-group={shape} data-label={key}>{name}</span>
+      )))}
     </div>
   );
 }

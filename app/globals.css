@@ -3,7 +3,6 @@
   --black: #000000;
   --prussian-blue: #14213d;
   --orange: #fca311; /* buttons, link underlines and the 3D scene; never text */
-  --failure: #e5383b; /* failed events only, never text */
   --alabaster-grey: #e5e5e5;
   --white: #ffffff;
   --hairline: rgb(255 255 255 / 0.24); /* dividers between list items */
@@ -60,20 +59,16 @@ a:hover { text-decoration-thickness: 4px; }
 /* The 3D scene stays put while the page scrolls over it. */
 .scene { position: fixed; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
 .scene canvas { display: block; }
-.scene__label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.chomper { position: fixed; left: 0; top: 0; visibility: hidden; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.scene__label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 14px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--prussian-blue), 0 0 6px var(--prussian-blue), 0 0 10px var(--prussian-blue); } /* readable in front of the blocks */
 
-.scene__label--component { font-size: 14px; }
 
-.pipeline__now { display: none; }
+.flow__now { display: none; }
 [data-shape="pipeline"] .panel { max-width: 560px; }
-.pipeline__controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.chip { min-height: 44px; font: inherit; font-size: 16px; color: var(--white); cursor: pointer; padding: 8px 16px; border: 2px solid var(--alabaster-grey); border-radius: 4px; background: var(--prussian-blue); font-weight: 600; }
-.chip:hover { border-color: var(--orange); }
-.chip[aria-pressed="true"] { border-color: var(--orange); background: var(--orange); color: var(--black); }
-.pipeline__steps { margin: 24px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
-.pipeline__steps li { padding: 4px 0 4px 16px; border-left: 4px solid transparent; }
-.pipeline__steps li[aria-current] { border-color: var(--orange); }
-.pipeline__steps li[aria-current][data-failed] { border-color: var(--failure); }
+.flow__switch { min-height: 44px; margin-top: 24px; border: 0; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.flow__steps { margin: 24px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
+.flow__steps li { padding: 4px 0 4px 16px; border-left: 4px solid transparent; }
+.flow__steps li[aria-current] { border-color: var(--orange); }
 
 main { position: relative; z-index: 1; }
 .stop { display: flex; align-items: center; min-height: 150vh; padding: 96px var(--gutter); }
@@ -100,8 +95,11 @@ h4 + .points { margin-top: 16px; }
 
 /* Gaps that Jacques still has to fill. Dashed, so nobody mistakes one for finished words. */
 .stub { display: inline-block; padding: 4px 12px; border: 2px dashed var(--alabaster-grey); border-radius: 4px; font-size: 16px; line-height: 1.5; }
-.photo { width: 160px; height: 160px; margin-bottom: 32px; }
-.photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+/* The photo is centred above the name, and the shoulders fade out behind it. */
+.me { width: fit-content; }
+.photo { --wide: clamp(240px, 22vw, 320px); width: var(--wide); aspect-ratio: 4 / 5; margin: 0 auto calc(var(--wide) * -0.28); }
+.photo + * { position: relative; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 9%, #000 68%, transparent 92%); mask-composite: intersect; }
 .photo .stub { display: grid; place-content: center; width: 100%; height: 100%; text-align: center; }
 
 @media (min-width: 861px) {
@@ -121,15 +119,12 @@ h4 + .points { margin-top: 16px; }
 }
 @media (max-width: 860px) {
   [data-shape="pipeline"] .panel { max-width: none; }
-  .pipeline__controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .chip { padding: 4px 8px; font-size: 15px; line-height: 1.25; }
-  .pipeline__now { display: block; position: fixed; top: 16px; left: var(--gutter); right: var(--gutter); z-index: -1; font-size: 16px; line-height: 1.4; }
+  .flow__now { display: block; position: fixed; top: 16px; left: var(--gutter); right: var(--gutter); z-index: -1; font-size: 16px; line-height: 1.4; }
 }
 @media (max-width: 420px) {
   .site-nav { font-size: 16px; }
   .site-nav__links { gap: 16px; }
-  .scene__label { font-size: 13px; }
-  .scene__label--component { font-size: 12px; }
+  .scene__label { font-size: 12px; }
 }
 
 /* Section names on the right. Only where there is room beside the words and shapes. */

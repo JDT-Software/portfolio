@@ -9,10 +9,10 @@ describe("Home page", () => {
   it("tells the whole story in readable text, without the 3D scene", () => {
     render(<HomePage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Jacques du Toit");
-    expect(names(2)).toEqual(["Before code", "Junior Backend Engineer, Webwiser", "Tuiswys", "Under the hood", "About me", "Get in touch"]);
+    expect(names(2)).toEqual(["Before code", "Junior Backend Engineer, Webwiser", "Tuiswys", "Tuiswys order flow", "About me", "Get in touch"]);
     expect(screen.getByRole("link", { name: "Visit Tuiswys" })).toHaveAttribute("href", "https://tuiswys.com");
-    expect(screen.getByText(/Over 1,300 automated tests/)).toBeInTheDocument();
-    expect(screen.getByText(/I managed packhouse teams in citrus/)).toBeInTheDocument();
+    expect(screen.queryByText(/automated tests/)).not.toBeInTheDocument();
+    expect(screen.getByText(/I used to be a production manager in the citrus export industry/)).toBeInTheDocument();
   });
 
   it("tells the packhouse story before the job, with the event pipeline right after the main project", () => {
@@ -21,7 +21,7 @@ describe("Home page", () => {
     expect(work.getByText("Junior Backend Engineer, Webwiser")).toBeInTheDocument();
     expect(work.getByText("March 2026 to now")).toBeInTheDocument();
     expect(names(3)).toEqual([
-      "ERP and supply chain planning integration", "Event-driven integration", "Archiving, vouchers and order flows", "Second store support",
+      "ERP and supply chain planning integration", "Event-driven integration middleware", "Archiving, vouchers and order flows", "Second store support",
     ]);
     expect(work.getAllByRole("listitem")).toHaveLength(6);
     expect(work.getByText("The problem")).toBeInTheDocument();

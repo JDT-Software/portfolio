@@ -9,11 +9,11 @@ import type { Contact, Copy, Picture, Project, Stub } from "./types";
 export const SECTIONS = [
   { id: "intro", name: "Intro" },
   { id: "before-code", name: "Before code" },
-  { id: "work", name: "ERP integration" },
+  { id: "work", name: "My current role" },
   { id: "events", name: "Event-driven" },
   { id: "projects", name: "More projects" },
   { id: "tuiswys", name: "Tuiswys" },
-  { id: "under-the-hood", name: "Under the hood" },
+  { id: "under-the-hood", name: "Tuiswys order flow" },
   { id: "about", name: "About me" },
   { id: "contact", name: "Get in touch" },
 ];
@@ -25,15 +25,15 @@ export const INTRO = {
 };
 
 /** Put the picture in public/images, then use { src: "/images/…", alt: "…" }. */
-export const PHOTO: Picture | Stub = { stub: "photo of me" };
+export const PHOTO: Picture | Stub = { src: "/images/jacques.webp", alt: "Jacques du Toit" };
 
 export const STORY: { title: string; text: string; moments: { label: string; text: Copy }[] } = {
   title: "Before code",
-  text: "I managed packhouse teams in citrus and worked with automated fruit-sizing software. It taught me that once you know what to measure, the solution is usually in the numbers.",
+  text: "I used to be a production manager in the citrus export industry and worked with automated fruit-sizing software. It taught me that once you know what to measure, the solution is usually in the numbers.",
   moments: [
-    { label: "A problem I solved", text: "I used a Globalscan 6, a camera-based fruit sorter, to its full potential. I widened its defect detection criteria, so it looked for more kinds of faults." },
+    { label: "A problem I solved", text: "I used a camera-based fruit sorter to its full potential. I widened its defect detection criteria, so it looked for more kinds of faults." },
     { label: "What changed", text: "More detailed faults were sortable." },
-    { label: "How it led to code", text: "I wanted to know more about how a computer communicates with a machine, and how automation works." },
+    { label: "How it led to code", text: "I wanted to know more about how a computer communicates with a machine, and how automation works. So my journey began." },
   ],
 };
 
@@ -52,7 +52,7 @@ export const WORK = {
 export const MAIN_PROJECT: Project = {
   title: "ERP and supply chain planning integration",
   summary:
-    "A .NET service connecting an ERP to a demand-planning system.",
+    "A .NET middleware connecting an ERP to a demand-planning system.",
   problem: "An ERP and a demand-planning system had to share orders, products, stock and suppliers, and turn recommended orders into purchase orders.",
   points: [
     { label: "Data sync", text: "adapted an existing event-processing framework to sync orders, products, stock and suppliers, with rate limiting and retries for ERP requests." },
@@ -70,7 +70,7 @@ export const OTHER_PROJECTS: Project[] = [
     problem: { stub: "what was going wrong or slowing people down" },
     result: { stub: "what changed afterwards" },
     points: [
-      { text: "Built the first version of batched archiving for old integration events, copying and counting records before deleting them." },
+      { text: "Built one of the first versions of batched archiving for old integration events, copying and counting records before deleting them." },
       { text: "Built Shopify voucher webhooks that cope with repeat deliveries and temporary failures." },
       { text: "Fixed a retry path that could create duplicate point-of-sale orders." },
       { text: "Set up a one-class-per-event pipeline structure and moved the first three order flows out of large shared classes." },
@@ -78,8 +78,8 @@ export const OTHER_PROJECTS: Project[] = [
   },
   {
     title: "Second store support",
-    problem: { stub: "why a second store was needed" },
-    result: { stub: "what the business could do afterwards" },
+    problem: "A second online store had its own address and access token, but the service was hardwired to the first one. Every call went to the first store, so customers couldn't be found or created in the second.",
+    result: "One service now works with both stores. Each store has its own key, and code that doesn't give one still gets the first store. A customer's ID in the second store is saved separately, so it never overwrites the first.",
     points: [
       { text: "Extended the API to support a second Shopify store without changing existing callers." },
       { text: "Built a background job that links customers to that store, with retries and failure-path tests." },
@@ -93,12 +93,14 @@ export const TUISWYS = {
     "An online shop for early-learning workbooks, with an admin panel so the owner can run it without a developer. I built it solo for a private client and host it myself.",
   tech: ".NET 10, ASP.NET Core, PostgreSQL, Next.js, Docker, Caddy, Cloudflare, GitHub Actions",
   url: "https://tuiswys.com",
+  /** The book turns through these, then opens on the screenshot. */
+  pages: ["/images/tuiswys-color.webp", "/images/tuiswys-words.webp", "/images/tuiswys-math.webp"],
   screenshot: "/images/tuiswys-home.webp",
 };
 
 export const UNDER_THE_HOOD = {
-  title: "Under the hood",
-  text: "Payment notifications are verified and repeats are ignored. The paid order, download access and queued email are saved together. Over 1,300 automated tests cover it.",
+  title: "Tuiswys order flow",
+  text: "What happens behind the scenes when someone buys a download.",
 };
 
 export const ABOUT: { title: string; moments: { label: string; text: Copy }[] } = {
@@ -112,6 +114,8 @@ export const ABOUT: { title: string; moments: { label: string; text: Copy }[] } 
 
 /** The components and steps themselves are in lib/pipeline.ts, next to their routes. */
 export const PIPELINE = {
-  title: "Event-driven integration",
-  lead: "A simplified model of an integration I work on, using made-up data.",
+  title: "Event-driven integration middleware",
+  normal: "Webhook-driven ingestion: how one changed record gets from the ERP to the database.",
+  inverse: "Inbound purchase order integration: how suggested purchases become draft purchase orders in the ERP.",
+  note: "A simplified model of an integration I work on, using made-up data.",
 };

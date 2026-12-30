@@ -1,6 +1,8 @@
 import { ContactLinks } from "@/components/ContactLinks";
+import { Chomper } from "@/components/Chomper";
 import { Photo } from "@/components/Fill";
 import { Moments } from "@/components/Moments";
+import { PaidOrder } from "@/components/PaidOrder";
 import { Pipeline } from "@/components/Pipeline";
 import { ProjectWork } from "@/components/ProjectWork";
 import { Scene } from "@/components/Scene";
@@ -14,14 +16,17 @@ export default function HomePage() {
       <Scene />
       <SectionNav />
       <main id="content" tabIndex={-1}>
-        <section className="stop" data-shape="csharp" id="intro">
+        <section className="stop" data-shape="chomper" id="intro">
           <div className="panel">
-            <Photo photo={PHOTO} />
-            <h1>{INTRO.name}</h1>
+            <div className="me">
+              <Photo photo={PHOTO} />
+              <h1>{INTRO.name}</h1>
+            </div>
             <p className="lead"><strong>{INTRO.role}</strong></p>
             <p className="after">{INTRO.lead}</p>
             <ContactLinks show={["github", "linkedin"]} />
           </div>
+          <Chomper />
         </section>
 
         <section className="stop stop--right" data-shape="sorter" id="before-code">
@@ -45,7 +50,6 @@ export default function HomePage() {
         <section className="stop" data-shape="pipeline" id="events">
           <div className="panel">
             <h3 className="big">{PIPELINE.title}</h3>
-            <p className="lead">{PIPELINE.lead}</p>
             <Pipeline />
           </div>
         </section>
@@ -69,6 +73,7 @@ export default function HomePage() {
           <div className="panel">
             <h2>{UNDER_THE_HOOD.title}</h2>
             <p className="lead">{UNDER_THE_HOOD.text}</p>
+            <PaidOrder />
           </div>
         </section>
 
