@@ -144,6 +144,7 @@ export function startScene(root: HTMLElement): () => void {
   /* ---- Size ---- */
   let halfWidth = 1;
   let narrow = false;
+  let rail = 0; // the part of the width kept free for the section names, 0 to 1
   let width = 1;
   let height = 1;
   const resize = () => {
@@ -154,6 +155,7 @@ export function startScene(root: HTMLElement): () => void {
     camera.updateProjectionMatrix();
     halfWidth = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
     narrow = width <= 860;
+    rail = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail")) || 0) / width;
   };
   const watcher = new ResizeObserver(resize);
   watcher.observe(root);
@@ -192,7 +194,7 @@ export function startScene(root: HTMLElement): () => void {
 
     gsap.fromTo(state, { digital: 0 }, {
       digital: 1, ease: "none", immediateRender: false,
-      scrollTrigger: { trigger: "[data-shape=sorter]", start: () => (narrow ? "top 12%" : "top 0%"), end: () => (narrow ? "top -10%" : "top -40%"), scrub: 0.7 },
+      scrollTrigger: { trigger: "[data-shape=sorter]", start: () => (narrow ? "top 18%" : "top 16%"), end: () => (narrow ? "top 2%" : "top -20%"), scrub: 0.7 },
     });
 
     gsap.to(state, { built: 1, duration: 2.4, ease: "power2.inOut" });
@@ -269,8 +271,8 @@ export function startScene(root: HTMLElement): () => void {
     const p = POSES[a.name];
     const q = POSES[b.name];
     const t = smooth(travel);
-    const fit = narrow ? Math.min(1, (halfWidth * 1.7) / 13) : Math.min(1.12, halfWidth / 14);
-    group.position.set(narrow ? 0 : mix(p.side, q.side, t) * halfWidth * 0.45, narrow ? 3.9 : mix(0, -5.2, wave), 0);
+    const fit = narrow ? Math.min(1, (halfWidth * 1.7) / 13) : Math.min(1.12, (halfWidth * (1 - rail)) / 14);
+    group.position.set(narrow ? 0 : (mix(p.side, q.side, t) * 0.45 * (1 - rail) - rail * (1 - wave)) * halfWidth, narrow ? 3.9 : mix(0, -5.2, wave), 0);
     group.rotation.set(
       mix(p.tilt, q.tilt, t) + pointer.y * 0.12,
       mix(p.turn, q.turn, t) * (narrow ? 0.7 : 1) + Math.sin(time * 0.5) * mix(p.sway, q.sway, t) + pointer.x * 0.22,

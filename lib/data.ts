@@ -1,9 +1,22 @@
-import type { Contact, Copy, Picture, Project, Said, Stub } from "./types";
+import type { Contact, Copy, Picture, Project, Stub } from "./types";
 
 /**
  * Anything written as { stub: "…" } is still to come from Jacques. The page
  * marks it "To add". Replace the whole { stub } with the real words to fill it.
  */
+
+/** The names on the right of the page, one per section of app/page.tsx and in the same order. */
+export const SECTIONS = [
+  { id: "intro", name: "Intro" },
+  { id: "before-code", name: "Before code" },
+  { id: "work", name: "ERP integration" },
+  { id: "events", name: "Event-driven" },
+  { id: "projects", name: "More projects" },
+  { id: "tuiswys", name: "Tuiswys" },
+  { id: "under-the-hood", name: "Under the hood" },
+  { id: "about", name: "About me" },
+  { id: "contact", name: "Get in touch" },
+];
 
 export const INTRO = {
   name: "Jacques du Toit",
@@ -28,11 +41,9 @@ export const CONTACT: Contact = {
   email: "devwithjacques@gmail.com",
   github: "https://github.com/JDT-Software",
   linkedin: "https://www.linkedin.com/in/jacques-du-toit-848b3a288",
-  cv: null,
 };
 
 export const WORK = {
-  title: "At work",
   role: "Junior Backend Engineer, Webwiser",
   period: "March 2026 to now",
 };
@@ -41,9 +52,8 @@ export const WORK = {
 export const MAIN_PROJECT: Project = {
   title: "ERP and supply chain planning integration",
   summary:
-    "I was the main developer, with senior guidance. It's a .NET service connecting an ERP to a demand-planning system.",
+    "A .NET service connecting an ERP to a demand-planning system.",
   problem: "An ERP and a demand-planning system had to share orders, products, stock and suppliers, and turn recommended orders into purchase orders.",
-  result: { stub: "what got better for the people using it, with a number if possible" },
   points: [
     { label: "Data sync", text: "adapted an existing event-processing framework to sync orders, products, stock and suppliers, with rate limiting and retries for ERP requests." },
     { label: "Daily export", text: "after the nightly sync, builds eight data files and a control file and sends them over SFTP. Building and sending are separate, so a failed upload can be retried." },
@@ -89,21 +99,6 @@ export const TUISWYS = {
 export const UNDER_THE_HOOD = {
   title: "Under the hood",
   text: "Payment notifications are verified and repeats are ignored. The paid order, download access and queued email are saved together. Over 1,300 automated tests cover it.",
-};
-
-/** Only quote people who have agreed to it. */
-export const QUOTES: Record<"work" | "tuiswys", Said | Stub> = {
-  work: { stub: "a sentence from a senior at Webwiser, with their permission" },
-  tuiswys: { stub: "a sentence from the owner of Tuiswys, with their permission" },
-};
-
-export const DECISION: { title: string; moments: { label: string; text: Copy }[] } = {
-  title: "A decision I'm proud of",
-  moments: [
-    { label: "What broke", text: { stub: "the problem, in a sentence or two" } },
-    { label: "What I tried", text: { stub: "the options I looked at" } },
-    { label: "What I chose, and why", text: { stub: "the fix and the reason for it" } },
-  ],
 };
 
 export const ABOUT: { title: string; moments: { label: string; text: Copy }[] } = {

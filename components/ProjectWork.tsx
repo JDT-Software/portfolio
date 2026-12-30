@@ -13,8 +13,7 @@ export function ProjectWork({ project: { title, summary, problem, points, result
       <ul className="points">
         {points.map(({ label, text }) => <li key={text}>{label && <strong>{label}: </strong>}{text}</li>)}
       </ul>
-      <h4>The result</h4>
-      <p><Fill value={result} /></p>
+      {result && <><h4>The result</h4><p><Fill value={result} /></p></>}
     </>
   );
 }

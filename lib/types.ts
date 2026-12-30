@@ -2,8 +2,6 @@ export interface Contact {
   email: string;
   github: string;
   linkedin: string;
-  /** Path to the PDF in public/, or null until there is one. */
-  cv: string | null;
 }
 
 /** Something only Jacques can supply. The page shows it as "To add: …" until it is replaced. */
@@ -19,16 +17,11 @@ export interface Picture {
   alt: string;
 }
 
-export interface Said {
-  text: string;
-  name: string;
-  role: string;
-}
-
 export interface Project {
   title: string;
   summary?: string;
   problem: Copy;
-  result: Copy;
+  /** Leave out when there is nothing to say. */
+  result?: Copy;
   points: { label?: string; text: string }[];
 }

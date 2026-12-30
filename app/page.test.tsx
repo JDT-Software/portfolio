@@ -9,7 +9,7 @@ describe("Home page", () => {
   it("tells the whole story in readable text, without the 3D scene", () => {
     render(<HomePage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Jacques du Toit");
-    expect(names(2)).toEqual(["Before code", "At work", "Tuiswys", "Under the hood", "A decision I'm proud of", "About me", "Get in touch"]);
+    expect(names(2)).toEqual(["Before code", "Junior Backend Engineer, Webwiser", "Tuiswys", "Under the hood", "About me", "Get in touch"]);
     expect(screen.getByRole("link", { name: "Visit Tuiswys" })).toHaveAttribute("href", "https://tuiswys.com");
     expect(screen.getByText(/Over 1,300 automated tests/)).toBeInTheDocument();
     expect(screen.getByText(/I managed packhouse teams in citrus/)).toBeInTheDocument();
@@ -25,7 +25,7 @@ describe("Home page", () => {
     ]);
     expect(work.getAllByRole("listitem")).toHaveLength(6);
     expect(work.getByText("The problem")).toBeInTheDocument();
-    expect(work.getByText("The result")).toBeInTheDocument();
+    expect(work.queryByText("The result")).not.toBeInTheDocument(); // none given for this project
   });
 
   it("has a section for every 3D shape, in the same order", () => {
@@ -43,7 +43,7 @@ describe("Home page", () => {
 
   it("has the places the menu links to", () => {
     const { container } = render(<HomePage />);
-    expect(container.querySelector("#work")).toHaveTextContent("At work");
+    expect(container.querySelector("#work")).toHaveTextContent("Junior Backend Engineer, Webwiser");
     expect(container.querySelector("#contact")).toHaveTextContent("Get in touch");
   });
 });

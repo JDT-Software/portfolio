@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ContactLinks } from "./ContactLinks";
 
-const contact = { email: "me@example.com", github: "https://github.com/me", linkedin: "https://linkedin.com/in/me", cv: null };
+const contact = { email: "me@example.com", github: "https://github.com/me", linkedin: "https://linkedin.com/in/me" };
 
 describe("ContactLinks", () => {
   it("always offers email", () => {
@@ -10,15 +10,9 @@ describe("ContactLinks", () => {
     expect(screen.getByRole("link", { name: "Email Jacques" })).toHaveAttribute("href", "mailto:me@example.com");
   });
 
-  it("marks the CV as still to come until there is one", () => {
-    render(<ContactLinks contact={contact} show={["cv", "github"]} />);
-    expect(screen.queryByRole("link", { name: "Download CV" })).not.toBeInTheDocument();
-    expect(screen.getByText("CV")).toHaveTextContent("To add: CV");
+  it("adds only the links it is asked for", () => {
+    render(<ContactLinks contact={contact} show={["github"]} />);
     expect(screen.getByRole("link", { name: "Open GitHub" })).toHaveAttribute("href", contact.github);
-  });
-
-  it("links to the CV once there is one", () => {
-    render(<ContactLinks contact={{ ...contact, cv: "/cv.pdf" }} show={["cv"]} />);
-    expect(screen.getByRole("link", { name: "Download CV" })).toHaveAttribute("href", "/cv.pdf");
+    expect(screen.queryByRole("link", { name: "Open LinkedIn" })).not.toBeInTheDocument();
   });
 });

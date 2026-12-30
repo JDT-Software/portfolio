@@ -11,7 +11,6 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -84,9 +83,9 @@ main { position: relative; z-index: 1; }
 .stop--right .panel { width: min(100%, 500px); }
 /* The landscape is behind the words here. lib/scene.ts dims it while [data-dims] text is on screen, so no boxes are needed. */
 [data-shape="landscape"] { padding-block: 96vh 64vh; }
-#work { scroll-margin-top: 24vh; }
+#work { scroll-margin-top: 12vh; }
 
-/* At work: the main project first, across two columns, then the smaller ones side by side. */
+/* The job: the main project first, across two columns, then the smaller ones side by side. */
 .work { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 80px 64px; width: min(100%, 1120px); }
 .work .panel { width: auto; }
 .work .panel--intro, .work .panel--main { grid-column: 1 / -1; }
@@ -97,7 +96,6 @@ main { position: relative; z-index: 1; }
 .points dd { margin: 4px 0 0; }
 h4 + .points { margin-top: 16px; }
 .work h2 { font-size: clamp(32px, 3.6vw, 52px); }
-.work .panel--intro h2 { font-size: clamp(36px, 4.6vw, 66px); }
 .work .panel--wide { grid-column: 1 / -1; }
 
 /* Gaps that Jacques still has to fill. Dashed, so nobody mistakes one for finished words. */
@@ -105,11 +103,10 @@ h4 + .points { margin-top: 16px; }
 .photo { width: 160px; height: 160px; margin-bottom: 32px; }
 .photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 .photo .stub { display: grid; place-content: center; width: 100%; height: 100%; text-align: center; }
-.quote { margin: 24px 0 0; }
-.quote blockquote { margin: 0; max-width: 40ch; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.5; }
 
 @media (min-width: 861px) {
   .panel--main .points { grid-template-columns: 1fr 1fr; }
+  .panel--wide .points { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 860px) {
   /* Shape on top, words underneath on a solid ground so they stay readable. */
@@ -118,7 +115,7 @@ h4 + .points { margin-top: 16px; }
   /* The ground fades in, so the shape never ends on a hard line. */
   .panel { position: relative; }
   .panel::before { content: ""; position: absolute; inset: auto 0 100%; height: 64px; background: linear-gradient(transparent, var(--prussian-blue)); pointer-events: none; }
-  #work { scroll-margin-top: 48vh; }
+  #work { scroll-margin-top: 52vh; }
   .stop:last-child { padding-bottom: 0; min-height: 100vh; }
   .panel, .stop--right .panel, .work .panel { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); padding: 24px var(--gutter) 40px; border-radius: 0; background: var(--prussian-blue); }
 }
@@ -135,6 +132,24 @@ h4 + .points { margin-top: 16px; }
   .scene__label--component { font-size: 12px; }
 }
 
+/* Section names on the right. Only where there is room beside the words and shapes. */
+.sections { display: none; }
+@media (min-width: 1280px) and (min-height: 600px) {
+  :root { --rail: 168px; }
+  .stop { padding-right: calc(var(--gutter) + var(--rail)); }
+  .panel, [data-shape="pipeline"] .panel { width: min(100%, 40vw, 600px); }
+  .stop--right .panel { width: min(100%, 36vw, 500px); }
+  .sections { --row: 44px; --space: calc(100vh - 136px); display: block; position: fixed; top: 96px; right: var(--gutter); z-index: 2; width: var(--rail); height: var(--space); pointer-events: none; }
+  .sections ol { margin: 0; padding: 0; list-style: none; }
+  .sections li { position: absolute; top: 0; right: 0; transform: translateY(calc(var(--space) - (var(--count) - var(--i)) * var(--row))); transition: transform 300ms ease-out; }
+  .sections li[data-passed] { transform: translateY(calc(var(--i) * var(--row))); }
+  .sections a { min-height: var(--row); font-size: 16px; color: var(--alabaster-grey); text-decoration-color: transparent; white-space: nowrap; pointer-events: auto; }
+  .sections a:hover { text-decoration-color: var(--orange); }
+  .sections a[aria-current] { font-size: 22px; font-weight: 600; color: var(--white); text-decoration-color: var(--orange); }
+}
+
+[data-shape]:focus { outline: none; } /* focused only to move the reading place after a link */
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  .sections li { transition: none; }
 }
