@@ -1,6 +1,7 @@
 import { CHOMPER } from "./chomper";
 import { GATES, MAILBOX, STATIONS } from "./order";
 import { COMPONENTS } from "./pipeline";
+import { DESK, POSTBOX } from "./robot";
 import { CRATE, HOPPER, LANES, SCANNER } from "./sorter";
 
 /**
@@ -199,9 +200,26 @@ const landscape = box(50, 1, 30, [0, 0, 0], () => {
   return r > 0.97 ? ORANGE : r > 0.86 ? WHITE : r > 0.7 ? GREY : BLUE;
 });
 
-const envelope = [
-  ...box(32, 20, 2, [0, -10, -1], WHITE),
-  ...box(32, 20, 1, [0, -10, 1], (x, y) => (Math.abs(y - (6 + Math.abs(x - 15.5) * 0.85)) < 1 ? ORANGE : null)),
+/** A mailbox and a sloping desk on a patch of ground. lib/robot.ts adds the arm that works between them. */
+const { x: boxX, width: boxWide, bottom: boxLow, height: boxHigh, depth: boxDeep } = POSTBOX;
+const robot = [
+  ...box(35, 1, 15, [-1, -13, 0], (x, _, z) => {
+    const out = Math.hypot((x - 17) / 17.5, (z - 7) / 7.5);
+    return out > 1 ? null : out > 0.86 ? GREY : BLUE;
+  }),
+  ...box(3, 3, 3, [boxX, -12, 0], GREY),
+  ...box(boxWide, boxHigh, boxDeep, [boxX, boxLow, 0], (x, y, z) => {
+    const gone = (a: number, b: number) => a < 0 || a >= boxWide || b < 0 || b >= boxHigh || (b === boxHigh - 1 && (a === 0 || a === boxWide - 1)); // rounded at the top
+    if (gone(x, y)) return null;
+    if (y === boxHigh - 1 && z === (boxDeep - 1) / 2) return null; // the slot in the roof
+    const rim = gone(x - 1, y) || gone(x + 1, y) || gone(x, y - 1) || gone(x, y + 1);
+    if (z === boxDeep - 1) return rim ? WHITE : y > 1 && y < 4 && x > 2 && x < 6 ? BLUE : GREY;
+    return rim || z === 0 ? WHITE : null;
+  }),
+  ...box(7, DESK.front + 4, 5, [DESK.x, -12, 0], (x, y, z) => {
+    const steps = DESK.front + 4 - z;
+    return y >= steps ? null : y === steps - 1 ? WHITE : x === 0 || x === 6 || z === 4 ? GREY : null;
+  }),
 ];
 
 const land = formation("landscape", landscape); // used more than once
@@ -216,5 +234,5 @@ export const FORMATIONS: Formation[] = [
   formation("book", book),
   formation("system", system),
   land,
-  formation("envelope", envelope),
+  formation("robot", robot),
 ];

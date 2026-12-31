@@ -67,13 +67,13 @@ export const MAIN_PROJECT: Project = {
 export const OTHER_PROJECTS: Project[] = [
   {
     title: "Archiving, vouchers and order flows",
-    problem: { stub: "what was going wrong or slowing people down" },
-    result: { stub: "what changed afterwards" },
+    problem: "Processed events piled up in the live tables. The same voucher webhook could arrive more than once, and retrying a failed order could create it again. The logic for many events sat in a few shared classes, the biggest around 1,700 lines.",
+    result: "Old events move out of the live tables in batches, and nothing is deleted unless the archived count matches. Promotional voucher webhooks can safely repeat, and an order retry picks up at the payment step. The team later added cold storage and removed the old shared classes.",
     points: [
       { text: "Built one of the first versions of batched archiving for old integration events, copying and counting records before deleting them." },
-      { text: "Built Shopify voucher webhooks that cope with repeat deliveries and temporary failures." },
+      { text: "Built Shopify promotional voucher webhooks that cope with repeat deliveries and temporary failures." },
       { text: "Fixed a retry path that could create duplicate point-of-sale orders." },
-      { text: "Set up a one-class-per-event pipeline structure and moved the first three order flows out of large shared classes." },
+      { text: "Set up a one-class-per-event pipeline structure and ported five order flows into it from large shared classes." },
     ],
   },
   {
@@ -106,9 +106,8 @@ export const UNDER_THE_HOOD = {
 export const ABOUT: { title: string; moments: { label: string; text: Copy }[] } = {
   title: "About me",
   moments: [
-    { label: "Why backend", text: { stub: "what I enjoy about this work" } },
-    { label: "Learning now", text: { stub: "what I'm reading, building or practising" } },
-    { label: "Away from the screen", text: { stub: "a hobby or two" } },
+    { label: "Why backend", text: "It has its own logic, and that's what draws me to it." },
+    { label: "Away from the screen", text: "Gardening, if that counts as a hobby. Sometimes it feels like a chore." },
   ],
 };
 

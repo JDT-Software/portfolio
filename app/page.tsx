@@ -83,7 +83,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="stop stop--right" data-shape="envelope" id="contact">
+        <section className="stop stop--right" data-shape="robot" id="contact">
           <div className="panel">
             <h2>Get in touch</h2>
             <p className="lead">{CONTACT.email}</p>

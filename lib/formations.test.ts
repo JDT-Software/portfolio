@@ -15,7 +15,7 @@ describe.each(FORMATIONS.map((f) => [f.name, f] as const))("%s", (_, f) => {
 });
 
 it("has one shape per section of the page, in order", () => {
-  expect(FORMATIONS.map((f) => f.name)).toEqual(["chomper", "sorter", "landscape", "pipeline", "landscape", "book", "system", "landscape", "envelope"]);
+  expect(FORMATIONS.map((f) => f.name)).toEqual(["chomper", "sorter", "landscape", "pipeline", "landscape", "book", "system", "landscape", "robot"]);
 });
 
 describe("the book's cover", () => {

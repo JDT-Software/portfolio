@@ -5,6 +5,7 @@ import { TUISWYS } from "./data";
 import { BELT, COMPONENTS, EVENT_SIZE, callback, event, record, ripples, sparks, view } from "./pipeline";
 import { MOST_BOXES, inboundBoxes, inboundRipples, list, lookup } from "./inbound";
 import { CHOMPER, DOTS, chompAt, chomper, leftOf } from "./chomper";
+import { buildRobot, holdWave, playRobot } from "./robot";
 import { GATES, STATIONS, gates, letter, order, orderRipples, orderSparks, pdf, saved } from "./order";
 import { BLOCKS, FORMATIONS, HINGE, TRUCKS, foldCover, seeded } from "./formations";
 import { BELTS, FRUIT, LANES, LIFE, SCANNER, SPACING, SPEED, TRUCK_X, journey, truckAt } from "./sorter";
@@ -21,7 +22,7 @@ const POSES: Record<string, { side: number; tilt: number; turn: number; size: nu
   system: { side: 1, tilt: 0.615, turn: -Math.PI / 4, size: 0.92, sway: 0 },
   landscape: { side: 0, tilt: 0.24, turn: 0.3, size: 2.5, sway: 0.04 },
   pipeline: { side: 1, tilt: 0.615, turn: -Math.PI / 4, size: 0.9, sway: 0 },
-  envelope: { side: -1, tilt: 0.1, turn: 0.38, size: 1.1, sway: 0.2 },
+  robot: { side: -1, tilt: 0.1, turn: 0.26, size: 1.12, sway: 0.08 },
 };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -420,6 +421,9 @@ export function startScene(root: HTMLElement): () => void {
   }
   leaves.forEach(({ leaf }) => { leaf.position.y = -0.5; leaf.children.forEach((side) => { side.frustumCulled = false; }); });
 
+  const arm = buildRobot();
+  group.add(arm.root);
+
   // Every block gets its own start delay, detour and spin.
   const random = seeded(7);
   const own = Array.from({ length: BLOCKS }, () => {
@@ -471,7 +475,7 @@ export function startScene(root: HTMLElement): () => void {
     gsap.utils.toArray<HTMLElement>("[data-dims]").forEach((text) => {
       covers.push([measure(text, "top 125%", "top 85%"), measure(text, "bottom 30%", "bottom 0%")]);
     });
-    if (calm) { state.built = 1; state.open = 1; gsap.set(leaves, { turned: 1 }); return; }
+    if (calm) { state.built = 1; state.open = 1; gsap.set(leaves, { turned: 1 }); holdWave(); return; }
 
     // The book opens by itself once it is in place, stopping at each page long enough to see it.
     const LOOK = 1;
@@ -481,6 +485,12 @@ export function startScene(root: HTMLElement): () => void {
     ScrollTrigger.create({ trigger: "[data-shape=book]", start: "top 22%", end: "bottom 40%", onToggle: ({ isActive }) => (isActive ? reading.play() : reading.pause()) });
     // Out of sight it closes again, ready for the next visit.
     ScrollTrigger.create({ trigger: "[data-shape=book]", start: "top bottom", end: "bottom top", onToggle: ({ isActive }) => { if (!isActive) reading.pause(0); } });
+
+    // The arm works while it is on screen, and starts again on the next visit.
+    // Not onToggle: the page ends here, and at the very bottom a trigger already counts as passed.
+    const working = playRobot();
+    ScrollTrigger.create({ trigger: "[data-shape=robot]", start: "top 22%", onEnter: () => { working.play(); }, onLeaveBack: () => { working.pause(); } });
+    ScrollTrigger.create({ trigger: "[data-shape=robot]", start: "top bottom", onLeaveBack: () => { working.pause(0); } });
 
     gsap.to(state, { built: 1, duration: 2.4, ease: "power2.inOut" });
     const lean = { x: gsap.quickTo(pointer, "x", { duration: 0.9, ease: "power3" }), y: gsap.quickTo(pointer, "y", { duration: 0.9, ease: "power3" }) };
@@ -609,6 +619,13 @@ export function startScene(root: HTMLElement): () => void {
     crumbs.visible = eating > 0;
     if (eating > 0) runChomper(dots, eating * state.built ** 6); // the dots come last, once the blocks have landed
 
+    const greeting = near(state.stage, "robot");
+    arm.root.visible = greeting > 0;
+    if (greeting > 0) {
+      arm.pose();
+      arm.root.scale.setScalar(CELL * greeting);
+    }
+
     const sorting = near(state.stage, "sorter");
     line.visible = sorting > 0;
     if (sorting > 0) runLine(time, sorting);
@@ -647,6 +664,7 @@ export function startScene(root: HTMLElement): () => void {
     media.revert();
     watcher.disconnect();
     [cube, crumbs.geometry, chalk, ball, unit, tyre, paint, wheels.material, peel, skin, plain, slat, beamLight, blocks.material, shiny, callbackLight, rightPage.geometry, ...leaves.map(({ shape }) => shape), printed, printedBack, paperBack, ...fronts, picture, leftHalf, ...covers].flat().forEach((item) => item.dispose());
+    arm.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   };

@@ -34,11 +34,11 @@ describe("Home page", () => {
     expect(shapes).toEqual(FORMATIONS.map((f) => f.name));
   });
 
-  it("marks everything that Jacques still has to supply", () => {
+  it("has no placeholders left", () => {
     const { container } = render(<HomePage />);
-    const stubs = [...container.querySelectorAll(".stub")].map((s) => s.textContent);
-    expect(stubs.length).toBeGreaterThan(0);
-    expect(stubs.every((text) => text?.startsWith("To add: "))).toBe(true);
+    expect(container.querySelector(".stub")).toBeNull();
+    expect(container).not.toHaveTextContent("To add");
+    expect(screen.queryByText("Learning now")).not.toBeInTheDocument();
   });
 
   it("has the places the menu links to", () => {
