@@ -42,3 +42,7 @@ yarn-error.log*
 next-env.d.ts
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# agent notes
+CLAUDE.md
+AGENTS.md
