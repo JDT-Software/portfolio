@@ -25,6 +25,9 @@ const POSES: Record<string, { side: number; tilt: number; turn: number; size: nu
   robot: { side: -1, tilt: 0.1, turn: 0.26, size: 1.12, sway: 0.08 },
 };
 
+/** Pixels to move a shape down on phones, where its blocks are not centred on its own middle. */
+const LOWER: Record<string, number> = { landscape: 32, robot: -14 };
+
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** 1 while the named shape is built, falling to 0 as the blocks leave it. A shape can be used more than once. */
@@ -434,6 +437,8 @@ export function startScene(root: HTMLElement): () => void {
   /* ---- Size ---- */
   let halfWidth = 1;
   let narrow = false;
+  let rooms: number[] = []; // on phones, the pixels each section keeps free above its words
+  let bar = 0; // the height of the menu at the top, on phones
   let rail = 0; // the part of the width kept free for the section names, 0 to 1
   let width = 1;
   let height = 1;
@@ -445,6 +450,8 @@ export function startScene(root: HTMLElement): () => void {
     camera.updateProjectionMatrix();
     halfWidth = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
     narrow = width <= 860;
+    bar = document.querySelector(".site-nav")?.clientHeight ?? 0;
+    rooms = [...document.querySelectorAll("[data-shape]")].map((stop) => parseFloat(getComputedStyle(stop).paddingTop) || 0);
     rail = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rail")) || 0) / width;
   };
   const watcher = new ResizeObserver(resize);
@@ -599,8 +606,14 @@ export function startScene(root: HTMLElement): () => void {
     const p = POSES[a.name];
     const q = POSES[b.name];
     const t = smooth(travel);
-    const fit = narrow ? Math.min(1, (halfWidth * 1.7) / 13) : Math.min(1.12, (halfWidth * (1 - rail)) / 14);
-    group.position.set(narrow ? 0 : (mix(p.side, q.side, t) * 0.45 * (1 - rail) - rail * (1 - wave)) * halfWidth, narrow ? 3.9 : mix(0, -5.2, wave), 0);
+    const pixel = (2 * halfWidth) / width; // one screen pixel, in world units
+    const small = Math.min((halfWidth * 1.8) / 13, ((rooms[1] ?? 0) - bar) * pixel * 0.115); // phones: as big as the room allows
+    const tiny = (32 * pixel) / (CHOMPER.radius * CELL * POSES.chomper.size); // the dot-eater is 64 pixels tall there
+    const fit = narrow ? (a.name === "chomper" ? mix(tiny, small, t) : small) : Math.min(1.12, (halfWidth * (1 - rail)) / 14);
+    // Phones: in the middle of the room between the menu and the words.
+    const middle = (bar + mix(rooms[from] ?? 0, rooms[from + 1] ?? 0, t)) / 2 + mix(LOWER[a.name] ?? 0, LOWER[b.name] ?? 0, t);
+    const raised = (1 - (2 * middle) / height) * (halfWidth / camera.aspect);
+    group.position.set(narrow ? 0 : (mix(p.side, q.side, t) * 0.45 * (1 - rail) - rail * (1 - wave)) * halfWidth, narrow ? raised : mix(0, -5.2, wave), 0);
     group.rotation.set(
       mix(p.tilt, q.tilt, t) + pointer.y * 0.12 * free,
       mix(p.turn, q.turn, t) * (narrow ? mix(1, 0.7, free) : 1) + Math.sin(time * 0.5) * mix(p.sway, q.sway, t) + pointer.x * 0.22 * free,
@@ -636,13 +649,14 @@ export function startScene(root: HTMLElement): () => void {
     // The near end of the line looks bigger, so the whole line moves over to make room for it.
     group.position.x -= 0.5 * steady;
     group.position.y += (narrow ? 0 : shape === "system" ? -1.6 : 0.9) * steady; // into the gap in the section names
-    if (narrow) group.scale.multiplyScalar(mix(1, 0.88, steady));
+    if (narrow) group.scale.multiplyScalar(mix(1, 0.98, steady));
 
     group.updateMatrixWorld();
     placeCatcher(eating > 0.9 && state.built > 0.95);
+    const crowded = narrow && (rooms[1] ?? 0) - bar < 150; // a phone on its side: no room for names, and the step below says them
     labels.forEach((label) => {
       const { group: owner, label: key } = label.dataset as { group: string; label: string };
-      const visible = owner === shape ? steady : 0;
+      const visible = owner === shape && !crowded ? steady : 0;
       label.style.opacity = String(visible);
       if (!visible) return;
       const { place: [x, z], height: tall } = (shape === "system" ? STATIONS : COMPONENTS as Record<string, typeof STATIONS.api>)[key as "api"];

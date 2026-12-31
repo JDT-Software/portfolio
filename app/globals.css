@@ -62,8 +62,6 @@ a:hover { text-decoration-thickness: 4px; }
 .chomper { position: fixed; left: 0; top: 0; visibility: hidden; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .scene__label { position: absolute; left: 0; top: 0; opacity: 0; font-size: 14px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--prussian-blue), 0 0 6px var(--prussian-blue), 0 0 10px var(--prussian-blue); } /* readable in front of the blocks */
 
-
-.flow__now { display: none; }
 [data-shape="pipeline"] .panel { max-width: 560px; }
 .flow__switch { min-height: 44px; margin-top: 24px; border: 0; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .flow__steps { margin: 24px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; }
@@ -107,24 +105,58 @@ h4 + .points { margin-top: 16px; }
   .panel--wide .points { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 860px) {
-  /* Shape on top, words underneath on a solid ground so they stay readable. */
-  .stop, .stop--right, [data-shape="landscape"] { align-items: flex-start; justify-content: flex-start; padding-block: 52vh 24vh; min-height: 0; }
+  /* Phones: the shape on top, words underneath on a solid ground so they stay readable.
+     A section's top padding is the room its shape gets; lib/scene.ts and lib/stops.ts measure it. */
+  :root { --bar: 56px; }
+  body { font-size: 16px; }
+  h1 { font-size: 34px; }
+  h2, h3.big, .work h2 { font-size: 30px; }
+  h3, .panel--main h3 { font-size: 25px; }
+  h4 { margin-top: 24px; font-size: 16px; }
+  .lead { margin-top: 12px; font-size: 17px; }
+  .row { margin-top: 24px; gap: 8px 24px; }
+  .points { margin-top: 20px; }
+  .points li, .points > div { padding: 12px 0; }
+
+  .site-nav { position: fixed; flex-wrap: nowrap; height: var(--bar); padding-block: 0; background: var(--prussian-blue); font-size: 16px; white-space: nowrap; }
+  .site-nav__links { gap: 20px; }
+
+  .stop, .stop--right, [data-shape="landscape"] { align-items: flex-start; justify-content: flex-start; min-height: 0; padding-block: 44svh 6svh; }
+  #work { scroll-margin-top: 44svh; }
+  .stop:last-child { min-height: 100svh; padding-block: 52svh 0; }
   .work, .work .panel { display: block; }
-  /* The ground fades in, so the shape never ends on a hard line. */
-  .panel { position: relative; }
-  .panel::before { content: ""; position: absolute; inset: auto 0 100%; height: 64px; background: linear-gradient(transparent, var(--prussian-blue)); pointer-events: none; }
-  #work { scroll-margin-top: 52vh; }
-  .stop:last-child { padding-bottom: 0; min-height: 100vh; }
-  .panel, .stop--right .panel, .work .panel { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); padding: 24px var(--gutter) 40px; border-radius: 0; background: var(--prussian-blue); }
+  .panel, .stop--right .panel, .work .panel, [data-shape="pipeline"] .panel { position: relative; width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 8px var(--gutter) 32px; background: var(--prussian-blue); }
+  /* The ground fades in, so the shape never ends on a hard line. Only above the first words, or it would dim the ones before. */
+  .stop > .panel::before, .work > .panel:first-child::before { content: ""; position: absolute; inset: auto 0 100%; height: 40px; background: linear-gradient(transparent, var(--prussian-blue)); pointer-events: none; }
+  .stop > .panel::after, .work > .panel:last-child::after { content: ""; position: absolute; inset: 100% 0 auto; height: 40px; background: linear-gradient(var(--prussian-blue), transparent); pointer-events: none; }
+
+  /* The first screen says who, what and where to look, with the dot-eater in a strip above. */
+  .stop:first-child { min-height: 100svh; padding-block: calc(var(--bar) + 84px) 0; }
+  .stop:first-child .panel { display: grid; justify-items: center; padding-top: 0; text-align: center; text-wrap: balance; }
+  .photo { --wide: clamp(150px, 31svh, 240px); }
+  .after { margin-top: 8px; }
+  .stop:first-child .row { justify-content: center; margin-top: 12px; }
 }
-@media (max-width: 860px) {
-  [data-shape="pipeline"] .panel { max-width: none; }
-  .flow__now { display: block; position: fixed; top: 16px; left: var(--gutter); right: var(--gutter); z-index: -1; font-size: 16px; line-height: 1.4; }
+@media (max-width: 480px) {
+  .btn { justify-content: center; width: 100%; }
+  .row li:has(.btn) { flex-basis: 100%; }
 }
 @media (max-width: 420px) {
-  .site-nav { font-size: 16px; }
   .site-nav__links { gap: 16px; }
   .scene__label { font-size: 12px; }
+}
+@media (max-width: 374px) {
+  .site-nav { gap: 0 12px; font-size: 14px; }
+  .site-nav__links { gap: 12px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  /* One step at a time, all in the same place, so the words stay on screen with the shape. */
+  .flow__steps { display: grid; }
+  .flow__steps li { grid-area: 1 / 1; padding: 0 0 0 16px; opacity: 0; }
+  .flow__steps li::before { content: "Step " attr(data-step); display: block; font-size: 14px; color: var(--alabaster-grey); }
+  .flow__steps li[aria-current], .flow__steps:not(:has([aria-current])) li:first-child { opacity: 1; transition: opacity 200ms ease-out; } /* the old step goes at once, so two never overlap */
+  [data-shape="pipeline"] .panel { display: flex; flex-direction: column; }
+  .flow__switch { order: 1; align-self: start; } /* the step before the button, so it is on the first screen */
 }
 
 /* Section names on the right. Only where there is room beside the words and shapes. */

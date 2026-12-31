@@ -17,7 +17,6 @@ interface Props {
 export function Flow({ steps, play }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(-1);
-  const [active, setActive] = useState(false);
 
   useGSAP(() => {
     // The flow starts when the section arrives, and waits while it is out of sight.
@@ -27,7 +26,6 @@ export function Flow({ steps, play }: Props) {
       start: "top 30%",
       end: "bottom 40%",
       onToggle: ({ isActive }) => {
-        setActive(isActive);
         if (!isActive) run?.pause();
         else if (run) run.play();
         else run = play(setStep);
@@ -38,11 +36,10 @@ export function Flow({ steps, play }: Props) {
 
   return (
     <div ref={root}>
-      {/* On phones the steps are below the fold, so the current one also shows above the scene. */}
-      {active && steps[step] && <p className="flow__now" aria-hidden="true"><strong>{steps[step].name}:</strong> {steps[step].text}</p>}
+      {/* Phones show one step at a time, with its number from data-step. */}
       <ol className="flow__steps" aria-label="Steps">
         {steps.map(({ name, text }, i) => (
-          <li key={name} aria-current={i === step ? "step" : undefined}><strong>{name}:</strong> {text}</li>
+          <li key={name} data-step={`${i + 1} of ${steps.length}`} aria-current={i === step ? "step" : undefined}><strong>{name}:</strong> {text}</li>
         ))}
       </ol>
     </div>

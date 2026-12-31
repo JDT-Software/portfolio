@@ -33,8 +33,8 @@ export function measureStops(sections: HTMLElement[]): Stop[] {
   return sections.map((section, i) => {
     const words = (section.firstElementChild ?? section).getBoundingClientRect();
     const top = words.top + window.scrollY;
-    // Phones keep the shape above the words. Wider screens centre words that fit.
-    const margin = narrow ? 0.52 : Math.max(0.12, (1 - words.height / screen) / 2);
+    // Phones keep the shape above the words, in the section's top padding. Wider screens centre words that fit.
+    const margin = narrow ? parseFloat(getComputedStyle(section).paddingTop) / screen : Math.max(0.12, (1 - words.height / screen) / 2);
     const place = (y: number) => Math.round(Math.min(end, Math.max(last, y)));
     const from = i === 0 ? 0 : place(top - margin * screen);
     last = from;

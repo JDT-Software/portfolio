@@ -22,16 +22,17 @@ export function SectionNav() {
     const sections = gsap.utils.toArray<HTMLElement>(document.querySelectorAll("[data-shape]"));
     if (!sections.length) return;
     const media = gsap.matchMedia();
-    media.add({ calm: "(prefers-reduced-motion: reduce)", lively: "(prefers-reduced-motion: no-preference)" }, (context) => {
+    media.add({ calm: "(prefers-reduced-motion: reduce)", lively: "(prefers-reduced-motion: no-preference)", phone: "(max-width: 860px)" }, (context) => {
       const calm = Boolean(context.conditions?.calm);
+      const phone = Boolean(context.conditions?.phone);
       const show = () => setCurrent(currentAt(window.scrollY, measureStops(sections)));
       ScrollTrigger.create({
         start: 0,
         end: "max",
         onUpdate: show,
         onRefresh: show,
-        // Never move the page by itself for people who asked for less motion.
-        snap: calm ? undefined : {
+        // Never move the page by itself for people who asked for less motion, nor under a thumb.
+        snap: calm || phone ? undefined : {
           snapTo: (progress, self) => {
             const end = self?.end || 1;
             return restAt(progress * end, measureStops(sections), self?.direction ?? 1) / end;

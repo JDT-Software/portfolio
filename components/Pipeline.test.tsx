@@ -19,3 +19,9 @@ it("switches to the inverse flow and back", () => {
   fireEvent.click(screen.getByRole("button", { name: "Show normal flow" }));
   expect(words()).toEqual(expected(STEPS));
 });
+
+it("numbers the steps, for phones that show one at a time", () => {
+  render(<Pipeline />);
+  const items = within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
+  expect(items[1]).toHaveAttribute("data-step", `2 of ${STEPS.length}`);
+});
